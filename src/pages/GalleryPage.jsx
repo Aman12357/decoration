@@ -71,7 +71,7 @@ export default function GalleryPage({ params }) {
       <div className="container">
         <Breadcrumb items={[{ label: 'Home', to: '/' }, { label: 'Gallery' }]} />
         <header className="page-hero">
-          <span className="eyebrow">Recent Installations</span>
+          <span className="eyebrow">Design Inspiration</span>
           <div className="page-hero-row">
             <div>
               <h1 className="display-md">Celebration Gallery</h1>
