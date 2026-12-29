@@ -1,6 +1,18 @@
-# Celebration Studio storefront
+# Atelier Fête — Balloon Decor & Custom Cakes Storefront
 
-Responsive React + Vite frontend for a balloon decoration and cake business.
+Multi-page React + Vite storefront following the **Atelier Fête — Celebrations & Patisserie** design system (`#FFF8F7` warm ivory, `#622E39` deep rosewood, `#FED6DB` soft blush, `#184627` botanical sage, `Cormorant Garamond`, `PT Sans`, and `PT Mono`).
+
+## Pages & Navigation
+
+All pages use hash-based client-side routing (`#/route`) for zero-config static hosting and direct navigation from the homepage:
+
+- **Home (`#/`)**: Hero, Featured Categories, Popular Decoration Packages, Featured Celebration Cakes, Craft Pillars, Gallery Preview, Editable Client Notes, and Reservation CTA banner.
+- **Decorations (`#/decorations`)**: Filterable catalog synced with URL query parameters (`?category=...`), search, price range slider, sort options, shortlist hearts, and direct WhatsApp enquiry buttons.
+- **Cakes (`#/cakes`)**: Celebration cake menu with category & eggless filtering, search, sorting, dietary/lead-time strip, and Size & Tier guide table.
+- **Item Detail (`#/item/:kind/:slug`)**: Dedicated detail view for every decoration package and cake with gallery thumbnails, SKU, dynamic cake weight/tier pricing, eggless toggle, inscription input, paired item cross-links, and pre-filled WhatsApp ordering.
+- **Gallery (`#/gallery`)**: Filterable photo grid with keyboard-accessible lightbox (`ArrowLeft`, `ArrowRight`, `Escape`).
+- **About Us (`#/about`)**: Studio story, craft pillars, and 4-step booking process.
+- **Contact (`#/contact`)**: Validated enquiry form that generates a ready-to-send WhatsApp message (prefillable via `?subject=...&type=...`), studio contact card, and FAQ accordion.
 
 ## Run locally
 
@@ -16,15 +28,11 @@ npm run build
 npm run preview
 ```
 
-## Before presenting to the client
+## Editable Placeholders
 
-Update the following placeholders in `src/App.jsx`:
-- Brand name: Celebration Studio
-- WhatsApp link: `91XXXXXXXXXX`
-- Phone number: `+91XXXXXXXXXX`
-- Business address/city
-- Product names, descriptions, prices and images
+Update `src/data/siteData.js` to customize:
+- `SITE_CONFIG`: Brand name, monogram, phone number, WhatsApp number, email, address, hours, currency (`USD`/`INR`), and Instagram link.
+- `DECORATION_PACKAGES` & `CAKES`: Names, SKUs, pricing, inclusions, weights, descriptions, and images (stored locally under `public/images/`).
+- `TESTIMONIALS` & `FAQS`: Replace sample client notes with real reviews before launch.
 
-Product information is currently held in the `products` array. The current enquiry buttons open WhatsApp and do not create database bookings or take payments.
-
-This project is frontend-only. No paid API, backend, database, customer login or payment gateway is included.
+This project is frontend-only. Enquiries and orders open WhatsApp with pre-filled details; no backend, database, login, or payment gateway is included.
