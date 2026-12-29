@@ -1,99 +1,56 @@
 import React, { useMemo, useState } from 'react';
-import { CakeSlice, Clock3, Leaf, Palette, Search } from 'lucide-react';
-import { CAKES, CAKE_CATEGORIES, CAKE_SIZE_GUIDE } from '../data/siteData.js';
-import Breadcrumb from '../components/Breadcrumb.jsx';
+import { Search } from 'lucide-react';
+import { CAKES, CAKE_CATEGORIES } from '../data/siteData.js';
 import ProductCard from '../components/ProductCard.jsx';
-import CtaBanner from '../components/CtaBanner.jsx';
 
 export default function CakesPage({ savedIds, onToggleSave }) {
-  const [category, setCategory] = useState('All Cakes');
+  const [category, setCategory] = useState('All');
   const [search, setSearch] = useState('');
-  const [sort, setSort] = useState('featured');
 
   const filtered = useMemo(() => {
     const query = search.trim().toLowerCase();
-    const list = CAKES.filter((cake) => {
-      const matchesCat =
-        category === 'All Cakes' ||
-        (category === 'Eggless Options'
-          ? cake.egglessAvailable
-          : cake.category === category);
+    return CAKES.filter((cake) => {
+      const matchesCat = category === 'All' || cake.category === category;
       const matchesSearch =
         !query ||
-        `${cake.name} ${cake.category} ${cake.shortDesc} ${cake.flavourProfile}`
+        `${cake.name} ${cake.category} ${cake.flavourShort} ${cake.weightShort} ${cake.flavourProfile} ${cake.shortDesc}`
           .toLowerCase()
           .includes(query);
       return matchesCat && matchesSearch;
     });
-
-    if (sort === 'low-high') return [...list].sort((a, b) => a.price - b.price);
-    if (sort === 'high-low') return [...list].sort((a, b) => b.price - a.price);
-    return list;
-  }, [category, search, sort]);
+  }, [category, search]);
 
   return (
     <>
       <div className="container">
-        <Breadcrumb items={[{ label: 'Home', to: '/' }, { label: 'Cakes' }]} />
-        <header className="page-hero">
+        <header className="page-hero" style={{ paddingTop: '44px' }}>
           <span className="eyebrow">Artisan Patisserie</span>
-          <div className="page-hero-row">
-            <div>
-              <h1 className="display-md">Celebration Cake Menu</h1>
+          <div className="page-hero-search-row">
+            <div className="page-hero-search-copy">
+              <h1 className="display-md">Customized Celebration Cakes</h1>
               <p className="body-lg">
-                Scratch-baked in small batches using Belgian couverture chocolate,
-                cultured butter, and seasonal fruit—designed to pair effortlessly
-                with your balloon palette.
+                Baked fresh to order with Swiss meringue buttercream, Belgian
+                couverture chocolate, and customizable flavours, weights, and
+                palettes.
               </p>
             </div>
-            <span className="result-count">
-              Showing {filtered.length} of {CAKES.length} cakes
-            </span>
+
+            <label className="search-input-wrap page-hero-search">
+              <Search size={15} aria-hidden="true" />
+              <input
+                type="search"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search by flavour, style, occasion..."
+                aria-label="Search cakes by flavour, style, or occasion"
+              />
+            </label>
           </div>
         </header>
       </div>
 
-      <section className="section-tight">
+      <section className="section-tight" style={{ paddingBottom: '72px' }}>
         <div className="container">
-          <div className="info-strip">
-            <div className="info-strip-item">
-              <span className="icon-badge">
-                <CakeSlice size={17} />
-              </span>
-              <div>
-                <strong>Baked Fresh</strong>
-                <span>Small batches per event</span>
-              </div>
-            </div>
-            <div className="info-strip-item">
-              <span className="icon-badge icon-badge-sage">
-                <Leaf size={17} />
-              </span>
-              <div>
-                <strong>Eggless Options</strong>
-                <span>Available across core flavours</span>
-              </div>
-            </div>
-            <div className="info-strip-item">
-              <span className="icon-badge">
-                <Palette size={17} />
-              </span>
-              <div>
-                <strong>Palette Matched</strong>
-                <span>Tinted to suit your decor</span>
-              </div>
-            </div>
-            <div className="info-strip-item">
-              <span className="icon-badge">
-                <Clock3 size={17} />
-              </span>
-              <div>
-                <strong>48h Lead Time</strong>
-                <span>72h for fresh floral tiers</span>
-              </div>
-            </div>
-          </div>
-
           <div className="filter-chips" role="group" aria-label="Cake categories">
             {CAKE_CATEGORIES.map((cat) => (
               <button
@@ -108,27 +65,9 @@ export default function CakesPage({ savedIds, onToggleSave }) {
             ))}
           </div>
 
-          <div className="toolbar">
-            <label className="search-input-wrap">
-              <Search size={16} aria-hidden="true" />
-              <input
-                type="search"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search flavours, chocolate, rose, vanilla..."
-                aria-label="Search cakes"
-              />
-            </label>
-
-            <label className="sort-wrap">
-              <span>Sort</span>
-              <select value={sort} onChange={(e) => setSort(e.target.value)}>
-                <option value="featured">Featured</option>
-                <option value="low-high">Price: Low to High</option>
-                <option value="high-low">Price: High to Low</option>
-              </select>
-            </label>
-          </div>
+          <p className="catalog-count">
+            Showing {filtered.length} {filtered.length === 1 ? 'cake' : 'cakes'}
+          </p>
 
           {filtered.length > 0 ? (
             <div className="grid-3">
@@ -138,6 +77,8 @@ export default function CakesPage({ savedIds, onToggleSave }) {
                   item={cake}
                   isSaved={savedIds.includes(cake.id)}
                   onToggleSave={onToggleSave}
+                  showCakeMeta
+                  actionLabelOverride="Order on WhatsApp"
                 />
               ))}
             </div>
@@ -146,15 +87,14 @@ export default function CakesPage({ savedIds, onToggleSave }) {
               <span className="icon-badge">
                 <Search size={18} />
               </span>
-              <h3>No cakes found</h3>
-              <p>Try clearing your search or selecting another filter.</p>
+              <h3>No cakes match that filter</h3>
+              <p>Try clearing your search or choosing another cake category.</p>
               <button
                 type="button"
                 className="btn btn-primary"
                 onClick={() => {
-                  setCategory('All Cakes');
+                  setCategory('All');
                   setSearch('');
-                  setSort('featured');
                 }}
               >
                 Reset Filters
@@ -163,49 +103,6 @@ export default function CakesPage({ savedIds, onToggleSave }) {
           )}
         </div>
       </section>
-
-      <section className="section section-tinted">
-        <div className="container">
-          <div className="section-header">
-            <div className="section-header-copy">
-              <span className="eyebrow">Portion Planning</span>
-              <h2 className="headline-lg">Size &amp; Tier Guide</h2>
-            </div>
-          </div>
-
-          <div className="guide-table-wrap">
-            <table className="guide-table">
-              <thead>
-                <tr>
-                  <th>Weight</th>
-                  <th>Format</th>
-                  <th>Estimated Servings</th>
-                  <th>Well Suited For</th>
-                </tr>
-              </thead>
-              <tbody>
-                {CAKE_SIZE_GUIDE.map((row) => (
-                  <tr key={row.weight}>
-                    <td>
-                      <strong>{row.weight}</strong>
-                    </td>
-                    <td>{row.tiers}</td>
-                    <td className="mono">{row.servings}</td>
-                    <td>{row.bestFor}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <CtaBanner
-        eyebrow="PAIR DECOR & CAKE"
-        heading="Order a Cake Matched to Your Setup"
-        description="Tell us your guest count, preferred sponge, eggless preference, and inscription message on WhatsApp to confirm baking availability."
-        waText="Hi Atelier Fête, I would like to order a custom celebration cake. Please share availability and flavour options."
-      />
     </>
   );
 }

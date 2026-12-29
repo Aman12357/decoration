@@ -656,12 +656,62 @@ blockquote {
   margin-top: 12px;
 }
 
+.page-hero-search-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 28px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+
+.page-hero-search-copy {
+  flex: 1;
+  min-width: 280px;
+}
+
+.page-hero-search {
+  width: min(340px, 100%);
+  flex: 0 0 auto;
+  background-color: var(--surface-lowest);
+  margin-bottom: 6px;
+}
+
 .page-hero h1 {
   margin: 8px 0 10px;
 }
 
 .page-hero p {
   max-width: 600px;
+}
+
+.catalog-count {
+  font-size: 13px;
+  color: var(--ink-subtle);
+  margin: 6px 0 22px;
+}
+
+/* Cake structured meta lines */
+.product-specs-mini {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  line-height: 19px;
+  color: var(--ink-muted);
+  flex: 1;
+  margin-top: 2px;
+}
+
+.product-specs-mini strong {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.product-card-divider {
+  height: 1px;
+  background-color: var(--border-hairline);
+  margin-top: 12px;
 }
 
 /* Sections */

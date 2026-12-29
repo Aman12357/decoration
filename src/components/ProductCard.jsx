@@ -3,10 +3,16 @@ import { Heart, MessageCircle } from 'lucide-react';
 import { SITE_CONFIG, buildWhatsAppUrl, formatPrice } from '../data/siteData.js';
 import { buildHref } from '../lib/router.js';
 
-export default function ProductCard({ item, isSaved, onToggleSave }) {
+export default function ProductCard({
+  item,
+  isSaved,
+  onToggleSave,
+  showCakeMeta = false,
+  actionLabelOverride,
+}) {
   const isCake = item.kind === 'cake';
   const detailPath = `/item/${item.kind}/${item.slug}`;
-  const actionLabel = isCake ? 'Order' : 'Enquire';
+  const actionLabel = actionLabelOverride || (isCake ? 'Order' : 'Enquire');
   const waMessage = isCake
     ? `Hi ${SITE_CONFIG.brandName}, I would like to order the "${item.name}" cake (${item.sku}, starting at ${formatPrice(item.price)}). Please share availability.`
     : `Hi ${SITE_CONFIG.brandName}, I am interested in the "${item.name}" decoration package (${item.sku}, ${formatPrice(item.price)}). Please share availability and booking details.`;
@@ -23,7 +29,9 @@ export default function ProductCard({ item, isSaved, onToggleSave }) {
           className={`save-heart-btn${isSaved ? ' saved' : ''}`}
           onClick={() => onToggleSave(item.id)}
           aria-label={
-            isSaved ? `Remove ${item.name} from shortlist` : `Save ${item.name} to shortlist`
+            isSaved
+              ? `Remove ${item.name} from shortlist`
+              : `Save ${item.name} to shortlist`
           }
           aria-pressed={isSaved}
         >
@@ -41,7 +49,20 @@ export default function ProductCard({ item, isSaved, onToggleSave }) {
           {item.name}
         </a>
 
-        <p className="product-desc">{item.shortDesc}</p>
+        {showCakeMeta && isCake ? (
+          <div className="product-specs-mini">
+            <div>
+              <strong>Flavour:</strong> {item.flavourShort}
+            </div>
+            <div>
+              <strong>Weight / Size:</strong> {item.weightShort}
+            </div>
+          </div>
+        ) : (
+          <p className="product-desc">{item.shortDesc}</p>
+        )}
+
+        <div className="product-card-divider" aria-hidden="true" />
 
         <div className="product-actions">
           <a href={buildHref(detailPath)} className="btn btn-outline btn-sm">

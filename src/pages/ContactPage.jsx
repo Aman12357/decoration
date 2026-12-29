@@ -13,10 +13,13 @@ import Breadcrumb from '../components/Breadcrumb.jsx';
 
 const EVENT_TYPES = [
   'Birthday Decorations',
-  'Anniversary & Surprise',
-  'Baby Showers',
-  'Welcome Baby',
+  'Anniversary Decorations',
+  'Baby Shower Decorations',
+  'Room Decorations',
+  'Balloon Arches',
   'Balloon Backdrops',
+  'Surprise Decorations',
+  'Custom Event Decorations',
   'Custom Cake Order',
   'Decor & Cake Package',
 ];
