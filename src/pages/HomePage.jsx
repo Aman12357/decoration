@@ -15,7 +15,6 @@ import {
   DECORATION_PACKAGES,
   FEATURED_CATEGORIES,
   GALLERY_ITEMS,
-  TESTIMONIALS,
 } from '../data/siteData.js';
 import { buildHref } from '../lib/router.js';
 import ProductCard from '../components/ProductCard.jsx';
@@ -136,7 +135,7 @@ export default function HomePage({ savedIds, onToggleSave }) {
         <div className="container">
           <div className="section-header">
             <div className="section-header-copy">
-              <span className="eyebrow">Artisan Patisserie</span>
+              <span className="eyebrow">Freshly Baked Celebration Cakes</span>
               <h2 className="headline-lg">Featured Celebration Cakes</h2>
             </div>
             <a href={buildHref('/cakes')} className="section-link">
