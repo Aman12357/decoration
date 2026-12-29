@@ -180,7 +180,7 @@ export default function ContactPage({ params }) {
                     type="tel"
                     value={form.phone}
                     onChange={(e) => updateField('phone', e.target.value)}
-                    placeholder="+1 (555) 010-0000"
+                    placeholder="+91 98765 43210"
                   />
                   {errors.phone && <span className="field-error">{errors.phone}</span>}
                 </div>
@@ -232,7 +232,7 @@ export default function ContactPage({ params }) {
                     type="text"
                     value={form.venue}
                     onChange={(e) => updateField('venue', e.target.value)}
-                    placeholder="e.g., Home dining room, Garden District"
+                    placeholder="e.g., Home, banquet hall, or your area"
                   />
                 </div>
 
@@ -243,7 +243,7 @@ export default function ContactPage({ params }) {
                     type="text"
                     value={form.palette}
                     onChange={(e) => updateField('palette', e.target.value)}
-                    placeholder="e.g., Soft ivory & sage arch, vanilla raspberry cake"
+                    placeholder="e.g., Pastel birthday setup, chocolate truffle cake"
                   />
                 </div>
 
