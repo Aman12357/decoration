@@ -283,7 +283,7 @@ export default function ContactPage({ params }) {
                   </span>
                   <div>
                     <strong>Phone</strong>
-                    <a href={SITE_CONFIG.phoneHref}>{SITE_CONFIG.phoneDisplay}</a>
+                    {SITE_CONFIG.phoneHref !== '#' ? <a href={SITE_CONFIG.phoneHref}>{SITE_CONFIG.phoneDisplay}</a> : <span>{SITE_CONFIG.phoneDisplay}</span>}
                   </div>
                 </div>
 
@@ -293,7 +293,7 @@ export default function ContactPage({ params }) {
                   </span>
                   <div>
                     <strong>Email</strong>
-                    <a href={`mailto:${SITE_CONFIG.email}`}>{SITE_CONFIG.email}</a>
+                    {SITE_CONFIG.email.includes('@') ? <a href={`mailto:${SITE_CONFIG.email}`}>{SITE_CONFIG.email}</a> : <span>{SITE_CONFIG.email}</span>}
                   </div>
                 </div>
 
