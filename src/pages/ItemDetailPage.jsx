@@ -9,6 +9,7 @@ import {
 import {
   CAKES,
   DECORATION_PACKAGES,
+  SITE_CONFIG,
   buildWhatsAppUrl,
   findCatalogItem,
   formatPrice,
@@ -62,7 +63,7 @@ export default function ItemDetailPage({ kind, slug, savedIds, onToggleSave }) {
 
   const waMessage = isCake
     ? [
-        `Hi Atelier Fête, I would like to order "${item.name}" (${item.sku}).`,
+        `Hi ${SITE_CONFIG.brandName}, I would like to order "${item.name}" (${item.sku}).`,
         `Size: ${selectedWeight.label} (${formatPrice(displayPrice)})`,
         `Sponge preference: ${eggless ? 'Eggless' : 'Classic'}`,
         inscription.trim() ? `Inscription note: "${inscription.trim()}"` : null,
@@ -70,7 +71,7 @@ export default function ItemDetailPage({ kind, slug, savedIds, onToggleSave }) {
       ]
         .filter(Boolean)
         .join('\n')
-    : `Hi Atelier Fête, I would like to enquire about the "${item.name}" decoration package (${item.sku}, ${formatPrice(displayPrice)}). Please share availability for my celebration date.`;
+    : `Hi ${SITE_CONFIG.brandName}, I would like to enquire about the "${item.name}" decoration package (${item.sku}, ${formatPrice(displayPrice)}). Please share availability for my celebration date.`;
 
   const parentLabel = isCake ? 'Cakes' : 'Decorations';
   const parentPath = isCake ? '/cakes' : '/decorations';
@@ -174,7 +175,7 @@ export default function ItemDetailPage({ kind, slug, savedIds, onToggleSave }) {
                     maxLength={45}
                     value={inscription}
                     onChange={(e) => setInscription(e.target.value)}
-                    placeholder="e.g., Happy Birthday Clara"
+                    placeholder="e.g., Happy Birthday Riya"
                   />
                 </div>
 
