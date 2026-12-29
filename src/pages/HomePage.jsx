@@ -37,32 +37,33 @@ export default function HomePage({ savedIds, onToggleSave }) {
 
   return (
     <>
-      {/* Hero */}
-      <section className="hero-section">
+      {/* Bold celebration hero */}
+      <section className="hero-section hero-bold">
         <div className="container hero-grid">
           <div className="hero-copy">
-            <span className="eyebrow">Bespoke Event Styling &amp; Custom Cakes</span>
-            <h1 className="display-lg">Make Every Celebration Unforgettable</h1>
+            <span className="eyebrow hero-kicker">Birthdays • Anniversaries • Special moments</span>
+            <h1 className="display-lg">MAKE IT A<br /><span>BIG</span> CELEBRATION.</h1>
             <p className="body-lg">
-              From organic pastel balloon arches and intimate room transformations
-              to handcrafted celebration cakes, we design cohesive, photogenic
-              moments tailored to your home or venue.
+              Stunning balloon setups, beautiful birthday surprises and freshly made cakes.
+              Tell us what you’re celebrating — we’ll help make it unforgettable.
             </p>
             <div className="hero-actions">
               <a href={buildHref('/decorations')} className="btn btn-primary">
-                Explore Our Collection
+                Explore Decorations <ArrowRight size={16} aria-hidden="true" />
               </a>
-              <a href={buildHref('/contact')} className="btn btn-outline">
-                Book Your Decoration
+              <a href={buildHref('/cakes')} className="btn btn-outline">
+                Find Your Cake
               </a>
             </div>
+            <div className="hero-note"><span className="hero-note-dot" /> Made for your moments. Planned with you.</div>
           </div>
-
-          <div className="hero-media">
+          <div className="hero-media hero-bold-media">
             <img
               src="./images/hero-arch.jpg"
-              alt="Ivory, blush, and champagne organic balloon arch styled beside a celebration cake table"
+              alt="Colourful balloon arch and decorated celebration table"
             />
+            <div className="hero-image-label"><strong>YOUR DAY.</strong><span>YOUR KIND OF MAGIC.</span></div>
+            <div className="hero-sticker">LET'S<br />CELEBRATE!</div>
           </div>
         </div>
       </section>
