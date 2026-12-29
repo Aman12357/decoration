@@ -3,7 +3,7 @@ export const SITE_CONFIG = {
   brandName: 'Your Celebration Studio',
   tagline: 'Balloon Decorations & Celebration Cakes',
   footerBlurb:
-    'Balloon decorations, birthday room setups, anniversary surprises, and freshly prepared celebration cakes. Replace this temporary studio name and contact information before launch.',
+    'Balloon decorations, birthday room setups, anniversary surprises, and freshly prepared celebration cakes. Prices are indicative starting prices in INR. Final quotes may vary by cake size, decoration customisation, travel, and venue. Replace this temporary studio name and contact information before launch.',
   phoneDisplay: 'Add business phone number',
   phoneHref: '#',
   whatsappNumber: '',
