@@ -151,8 +151,8 @@ export default function Layout({
             <div className="footer-col">
               <h4>Contact Details</h4>
               <div className="footer-links">
-                <a href={SITE_CONFIG.phoneHref}>{SITE_CONFIG.phoneDisplay}</a>
-                <a href={`mailto:${SITE_CONFIG.email}`}>{SITE_CONFIG.email}</a>
+                {SITE_CONFIG.phoneHref !== '#' ? <a href={SITE_CONFIG.phoneHref}>{SITE_CONFIG.phoneDisplay}</a> : <span>{SITE_CONFIG.phoneDisplay}</span>}
+                {SITE_CONFIG.email.includes('@') ? <a href={`mailto:${SITE_CONFIG.email}`}>{SITE_CONFIG.email}</a> : <span>{SITE_CONFIG.email}</span>}
                 <span>{SITE_CONFIG.address}</span>
                 <span>{SITE_CONFIG.hours}</span>
               </div>
