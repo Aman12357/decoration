@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Search, Menu, X, ChevronDown, SlidersHorizontal, ArrowRight, Heart, MessageCircle, MapPin, Phone, Instagram, Facebook, Sparkles, Clock3, ShieldCheck } from 'lucide-react';
 
 const categories = ['All Decorations', 'Baby Shower', 'Birthday', 'Anniversary', 'Welcome Baby', 'Room Decoration'];
