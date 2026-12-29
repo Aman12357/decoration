@@ -157,7 +157,7 @@ export default function HomePage({ savedIds, onToggleSave }) {
         </div>
       </section>
 
-      {/* Why Hosts Choose Atelier Fête */}
+      {/* Why Choose Our Celebration Services */}
       <section className="section section-tinted">
         <div className="container">
           <div className="section-header">
@@ -211,32 +211,6 @@ export default function HomePage({ savedIds, onToggleSave }) {
                   <strong>{tile.title}</strong>
                 </div>
               </a>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Testimonials */}
-      <section className="section section-tinted">
-        <div className="container">
-          <div className="section-header">
-            <div className="section-header-copy">
-              <span className="eyebrow">
-                Client Notes · Editable Sample Placeholders
-              </span>
-              <h2 className="headline-lg">Words From Recent Celebrations</h2>
-            </div>
-          </div>
-
-          <div className="grid-3">
-            {TESTIMONIALS.map((note) => (
-              <article key={note.id} className="testimonial-card">
-                <blockquote>&ldquo;{note.quote}&rdquo;</blockquote>
-                <div className="testimonial-author">
-                  <strong>{note.author}</strong>
-                  <span>{note.occasion}</span>
-                </div>
-              </article>
             ))}
           </div>
         </div>
