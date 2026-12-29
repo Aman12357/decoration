@@ -188,7 +188,7 @@ export default function HomePage({ savedIds, onToggleSave }) {
         <div className="container">
           <div className="section-header">
             <div className="section-header-copy">
-              <span className="eyebrow">Recent Installations</span>
+              <span className="eyebrow">Design Inspiration</span>
               <h2 className="headline-lg">Celebration Gallery</h2>
             </div>
             <a href={buildHref('/gallery')} className="section-link">
