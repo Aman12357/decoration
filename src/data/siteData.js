@@ -6,7 +6,7 @@ export const SITE_CONFIG = {
     'Balloon decorations, birthday room setups, anniversary surprises, and freshly prepared celebration cakes. Replace this temporary studio name and contact information before launch.',
   phoneDisplay: 'Add business phone number',
   phoneHref: '#',
-  whatsappNumber: '91XXXXXXXXXX',
+  whatsappNumber: '',
   email: 'Add business email',
   address: 'Add business address, city, India',
   hours: 'Add business working hours',
@@ -26,9 +26,9 @@ export function formatPrice(amount) {
 }
 
 export function buildWhatsAppUrl(message) {
-  return `https://wa.me/${SITE_CONFIG.whatsappNumber}?text=${encodeURIComponent(
-    message
-  )}`;
+  const number = SITE_CONFIG.whatsappNumber.replace(/\D/g, '');
+  const baseUrl = number ? `https://wa.me/${number}` : 'https://wa.me/';
+  return `${baseUrl}?text=${encodeURIComponent(message)}`;
 }
 
 export const NAV_ITEMS = [
@@ -674,7 +674,7 @@ export const PROCESS_STEPS = [
 export const GALLERY_ITEMS = [
   {
     id: 'gal-1',
-    title: 'Champagne & Sand Balloon Arch',
+    title: 'Champagne & Gold Balloon Arch Setup',
     category: 'Birthday',
     image: './images/hero-arch.jpg',
     caption: 'Sunlit dining room arch paired with a minimalist ivory cake table.',
@@ -683,7 +683,7 @@ export const GALLERY_ITEMS = [
   },
   {
     id: 'gal-2',
-    title: 'Blue & Silver Ring Installation',
+    title: 'Blue & Silver Birthday Backdrop',
     category: 'Birthday',
     image: './images/decor-blue-silver.jpg',
     caption: 'Circular ring backdrop styled in slate, powder blue, and brushed silver.',
@@ -692,7 +692,7 @@ export const GALLERY_ITEMS = [
   },
   {
     id: 'gal-3',
-    title: 'Botanical Sage Welcome Arch',
+    title: 'Pastel Baby Shower Balloon Arch',
     category: 'Baby Shower',
     image: './images/decor-sage-welcome.jpg',
     caption: 'Eucalyptus sage and cream organic garland framing an ivory welcome arch.',
@@ -701,7 +701,7 @@ export const GALLERY_ITEMS = [
   },
   {
     id: 'gal-4',
-    title: 'Madagascar Vanilla & Berry Tier',
+    title: 'Classic Vanilla Berry Cake',
     category: 'Cakes',
     image: './images/cake-vanilla-berry.jpg',
     caption: 'Two-tier Swiss meringue buttercream finished with seasonal raspberries.',
@@ -710,7 +710,7 @@ export const GALLERY_ITEMS = [
   },
   {
     id: 'gal-5',
-    title: 'Candlelit Pearl Anniversary Setup',
+    title: 'Romantic Anniversary Room Decoration',
     category: 'Anniversary',
     image: './images/decor-anniversary.jpg',
     caption: 'Intimate dusk styling with ivory tapers, garden roses, and warm fairy lights.',
@@ -719,7 +719,7 @@ export const GALLERY_ITEMS = [
   },
   {
     id: 'gal-6',
-    title: 'Belgian Ganache & Praline',
+    title: 'Belgian Chocolate Truffle Cake',
     category: 'Cakes',
     image: './images/cake-belgian-ganache.jpg',
     caption: '70% dark chocolate ganache glaze with toasted hazelnut crunch.',
@@ -728,7 +728,7 @@ export const GALLERY_ITEMS = [
   },
   {
     id: 'gal-7',
-    title: 'Private Suite Surprise Package',
+    title: 'Romantic Room Surprise Decoration',
     category: 'Birthday',
     image: './images/decor-birthday-milestone.jpg',
     caption: 'Warm taupe, champagne, and dusty rose styling over crisp white linen.',
@@ -737,7 +737,7 @@ export const GALLERY_ITEMS = [
   },
   {
     id: 'gal-8',
-    title: 'Garden Rose Atelier Cake',
+    title: 'Rose Pistachio Designer Cake',
     category: 'Cakes',
     image: './images/cake-garden-rose.jpg',
     caption: 'Hand-textured blush buttercream crowned with organic garden roses.',
@@ -746,7 +746,7 @@ export const GALLERY_ITEMS = [
   },
   {
     id: 'gal-9',
-    title: 'Sunlit Bedroom Surprise Styling',
+    title: 'Birthday Bedroom Balloon Decoration',
     category: 'Anniversary',
     image: './images/decor-welcome-baby.jpg',
     caption: 'Pearl ivory and warm champagne ceiling balloons with soft silk ribbons.',
@@ -755,7 +755,7 @@ export const GALLERY_ITEMS = [
   },
   {
     id: 'gal-10',
-    title: 'Ivory Pearl Anniversary Tier',
+    title: 'Ivory Pearl Anniversary Cake',
     category: 'Cakes',
     image: './images/cake-caramel-chamomile.jpg',
     caption: 'Two-tier ivory buttercream accented with delicate edible sugar pearls.',
@@ -764,7 +764,7 @@ export const GALLERY_ITEMS = [
   },
   {
     id: 'gal-11',
-    title: 'Bespoke Architectural Balloon Cloud',
+    title: 'Premium Custom Balloon Decoration',
     category: 'Birthday',
     image: './images/decor-ivory-blush.jpg',
     caption: 'Sand, ivory, and muted blush balloon cloud alongside fluted ceramic plinths.',
