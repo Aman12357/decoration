@@ -163,7 +163,7 @@ export default function HomePage({ savedIds, onToggleSave }) {
           <div className="section-header">
             <div className="section-header-copy">
               <span className="eyebrow">Our Craft</span>
-              <h2 className="headline-lg">Why Hosts Choose Atelier Fête</h2>
+              <h2 className="headline-lg">Why Choose Our Celebration Services</h2>
             </div>
           </div>
 
