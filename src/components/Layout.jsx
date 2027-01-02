@@ -1,7 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ChevronDown,
   ChevronRight,
+  Headphones,
   Heart,
   MapPin,
   Menu,
@@ -34,10 +35,19 @@ const POPULAR_CITIES = [
 ];
 
 const SEARCH_HINTS = [
+  'Search for baby shower decor',
   'Search for anniversary surprises',
   'Search for birthday balloon arches',
-  'Search for baby shower setups',
   'Search for custom cakes',
+];
+
+const SUBNAV_ITEMS = [
+  { label: 'Birthday', to: '/decorations', params: { category: 'Birthday Decorations' }, hasMenu: true },
+  { label: 'Anniversary', to: '/decorations', params: { category: 'Anniversary Decorations' }, hasMenu: true },
+  { label: 'Baby & Kids', to: '/decorations', params: { category: 'Baby Shower Decorations' }, hasMenu: true },
+  { label: 'Cakes', to: '/cakes', hasMenu: true },
+  { label: 'Balloon Decor', to: '/decorations', hasMenu: true },
+  { label: 'Gallery', to: '/gallery', hasMenu: false },
 ];
 
 export default function Layout({
@@ -63,6 +73,7 @@ export default function Layout({
   const setCityModalOpen = onSetCityModalOpen || setLocalCityOpen;
   const [customCity, setCustomCity] = useState('');
   const [hintIndex, setHintIndex] = useState(0);
+  const searchInputRef = useRef(null);
 
   useEffect(() => {
     setMobileOpen(false);
@@ -77,6 +88,10 @@ export default function Layout({
 
   useEffect(() => {
     const onKeyDown = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+      }
       if (e.key === 'Escape') {
         setMobileOpen(false);
         setBagOpen(false);
@@ -85,7 +100,7 @@ export default function Layout({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
+  }, [setCityModalOpen]);
 
   const isNavActive = (itemTo) => {
     if (itemTo === '/') return pathname === '/';
@@ -133,51 +148,89 @@ export default function Layout({
   return (
     <div className="site-shell">
       <header className="site-header bd-header">
-        <div className="container bd-header-inner">
-          <div className="bd-header-top">
-            <div className="bd-header-left">
-              <button
-                type="button"
-                className="bd-menu-btn"
-                onClick={() => setMobileOpen(true)}
-                aria-label="Open navigation menu"
-              >
-                <Menu size={22} strokeWidth={2} />
-              </button>
+        <div className="container bd-header-main">
+          <div className="bd-header-row">
+            <button
+              type="button"
+              className="bd-menu-btn bd-mobile-only"
+              onClick={() => setMobileOpen(true)}
+              aria-label="Open navigation menu"
+            >
+              <Menu size={22} strokeWidth={2} />
+            </button>
 
-              <a
-                href={buildHref('/')}
-                className="bd-brand"
-                aria-label={`${SITE_CONFIG.brandName} Home`}
-              >
-                <span className="bd-brand-name">{SITE_CONFIG.brandName}</span>
-                <span className="bd-brand-tagline">{SITE_CONFIG.tagline}</span>
-              </a>
-            </div>
+            <a
+              href={buildHref('/')}
+              className="bd-brand"
+              aria-label={`${SITE_CONFIG.brandName} Home`}
+            >
+              <span className="bd-brand-name">{SITE_CONFIG.brandName}</span>
+              <span className="bd-brand-tagline">{SITE_CONFIG.tagline}</span>
+            </a>
 
-            <div className="bd-header-right">
-              <button
-                type="button"
-                className="bd-city-btn"
-                onClick={() => setCityModalOpen(true)}
-                aria-label={`Change city (currently ${city || 'Select city'})`}
-              >
-                <MapPin size={19} className="bd-accent-icon" aria-hidden="true" />
-                <span className="bd-city-copy">
-                  <small>Decorating in</small>
-                  <strong>{city || 'Select city'}</strong>
+            <button
+              type="button"
+              className="bd-city-btn bd-desktop-city"
+              onClick={() => setCityModalOpen(true)}
+              aria-label={`Change city (currently ${city || 'Select city'})`}
+            >
+              <MapPin size={19} className="bd-accent-icon" aria-hidden="true" />
+              <span className="bd-city-copy">
+                <small>Decorating in</small>
+                <strong>{city || 'Select city'}</strong>
+              </span>
+              <ChevronDown size={14} className="bd-city-chevron" aria-hidden="true" />
+            </button>
+
+            <form
+              className="bd-search-pill bd-desktop-search"
+              onSubmit={handleSearchFormSubmit}
+              role="search"
+            >
+              <Search size={17} className="bd-accent-icon" aria-hidden="true" />
+              <input
+                ref={searchInputRef}
+                type="search"
+                value={searchQuery}
+                onChange={(e) => onSearchChange(e.target.value)}
+                placeholder={SEARCH_HINTS[hintIndex]}
+                aria-label="Search decorations and cakes"
+              />
+              {searchQuery ? (
+                <button
+                  type="button"
+                  className="bd-search-clear"
+                  onClick={() => onSearchChange('')}
+                  aria-label="Clear search"
+                >
+                  <X size={15} />
+                </button>
+              ) : (
+                <span className="bd-kbd-group" aria-hidden="true">
+                  <kbd>Ctrl</kbd>
+                  <kbd>K</kbd>
                 </span>
-                <ChevronDown size={14} className="bd-city-chevron" aria-hidden="true" />
-              </button>
+              )}
+            </form>
+
+            <div className="bd-utility-actions">
+              <a
+                href={buildHref('/contact')}
+                className="bd-inline-action bd-desktop-only"
+                aria-label="Help and contact"
+              >
+                <Headphones size={19} strokeWidth={1.75} />
+                <span>Help</span>
+              </a>
 
               <button
                 type="button"
-                className="bd-icon-action"
+                className="bd-inline-action"
                 onClick={() => openBag('saved')}
                 aria-label={`Saved items (${savedIds.length})`}
               >
                 <span className="bd-icon-wrap">
-                  <Heart size={20} strokeWidth={1.75} />
+                  <Heart size={19} strokeWidth={1.75} />
                   {savedIds.length > 0 && (
                     <span className="bd-badge">{savedIds.length}</span>
                   )}
@@ -187,12 +240,12 @@ export default function Layout({
 
               <button
                 type="button"
-                className="bd-icon-action"
+                className="bd-inline-action"
                 onClick={() => openBag('cart')}
                 aria-label={`Enquiry cart (${savedIds.length})`}
               >
                 <span className="bd-icon-wrap">
-                  <ShoppingBag size={20} strokeWidth={1.75} />
+                  <ShoppingBag size={19} strokeWidth={1.75} />
                   {savedIds.length > 0 && (
                     <span className="bd-badge">{savedIds.length}</span>
                   )}
@@ -202,23 +255,37 @@ export default function Layout({
 
               <a
                 href={buildHref('/admin')}
-                className="bd-icon-action"
+                className="bd-inline-action"
                 aria-label="Sign in"
               >
                 <span className="bd-icon-wrap">
-                  <User size={20} strokeWidth={1.75} />
+                  <User size={19} strokeWidth={1.75} />
                 </span>
                 <span className="bd-action-label">Sign in</span>
               </a>
             </div>
           </div>
 
+          <button
+            type="button"
+            className="bd-city-btn bd-mobile-city"
+            onClick={() => setCityModalOpen(true)}
+            aria-label={`Change city (currently ${city || 'Select city'})`}
+          >
+            <MapPin size={16} className="bd-accent-icon" aria-hidden="true" />
+            <span className="bd-city-copy">
+              <small>Decorating in</small>
+              <strong>{city || 'Select city'}</strong>
+            </span>
+            <ChevronDown size={13} className="bd-city-chevron" aria-hidden="true" />
+          </button>
+
           <form
-            className="bd-search-pill"
+            className="bd-search-pill bd-mobile-search"
             onSubmit={handleSearchFormSubmit}
             role="search"
           >
-            <Search size={18} className="bd-accent-icon" aria-hidden="true" />
+            <Search size={17} className="bd-accent-icon" aria-hidden="true" />
             <input
               type="search"
               value={searchQuery}
@@ -233,11 +300,46 @@ export default function Layout({
                 onClick={() => onSearchChange('')}
                 aria-label="Clear search"
               >
-                <X size={16} />
+                <X size={15} />
               </button>
             )}
           </form>
         </div>
+
+        <nav className="bd-subnav" aria-label="Category navigation">
+          <div className="container bd-subnav-inner">
+            <div className="bd-subnav-links">
+              {SUBNAV_ITEMS.map((item) => (
+                <a
+                  key={item.label}
+                  href={buildHref(item.to, item.params)}
+                  className="bd-subnav-link"
+                >
+                  {item.label}
+                  {item.hasMenu && <ChevronDown size={13} aria-hidden="true" />}
+                </a>
+              ))}
+
+              <button
+                type="button"
+                className="bd-subnav-link bd-subnav-btn"
+                onClick={() => setCityModalOpen(true)}
+              >
+                Cities
+                <span className="bd-cities-count">{POPULAR_CITIES.length}</span>
+                <ChevronDown size={13} aria-hidden="true" />
+              </button>
+
+              <a href={buildHref('/about')} className="bd-subnav-link">
+                About Us
+              </a>
+            </div>
+
+            <a href={buildHref('/contact')} className="bd-subnav-cta">
+              Contact Us
+            </a>
+          </div>
+        </nav>
       </header>
 
       <main className="site-main">{children}</main>
