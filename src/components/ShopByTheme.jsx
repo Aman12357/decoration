@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ChevronDown, ChevronUp, MessageCircle, X } from 'lucide-react';
-import { SITE_CONFIG, buildWhatsAppUrl, getSiteContent, DECORATION_PACKAGES, formatPrice } from '../data/siteData.js';
-import { buildHref } from '../lib/router.js';
+import { ChevronDown, ChevronUp, X } from 'lucide-react';
+import { getSiteContent, DECORATION_PACKAGES, formatPrice } from '../data/siteData.js';
+import { buildHref, useRouter } from '../lib/router.js';
 
 export const PARTY_THEMES = [
   { id: 'baby-shark', label: 'Baby Shark', image: './images/themes/baby-shark.webp', desc: 'Ocean-blue balloon garlands, wave backdrops & cheerful aquatic accents.' },
@@ -21,7 +21,7 @@ export const PARTY_THEMES = [
 export default function ShopByTheme({ lowestPriceLabel = '₹2,499' }) {
   const [selectedTheme, setSelectedTheme] = useState(null);
   const [expanded, setExpanded] = useState(false);
-  const [selectedDesign, setSelectedDesign] = useState(null);
+  const { navigate } = useRouter();
   useEffect(() => {
     const applyThemeImages = () => {
       const content = getSiteContent();
@@ -56,7 +56,7 @@ export default function ShopByTheme({ lowestPriceLabel = '₹2,499' }) {
       <div className={`theme-strip${expanded ? ' theme-strip-expanded' : ''}`} role="list" aria-label="Party decoration themes">
         {PARTY_THEMES.map(theme => {
           const active = selectedTheme?.id === theme.id;
-          return <button key={theme.id} type="button" role="listitem" className={`theme-card${active ? ' active' : ''}`} onClick={() => { setSelectedTheme(active ? null : theme); setSelectedDesign(null); }} aria-pressed={active}>
+          return <button key={theme.id} type="button" role="listitem" className={`theme-card${active ? ' active' : ''}`} onClick={() => { setSelectedTheme(active ? null : theme); }} aria-pressed={active}>
             <span className="theme-circle"><img src={theme.image} alt={theme.label} className="theme-photo" decoding="async"/></span><span className="theme-label">{theme.label}</span>
           </button>;
         })}
@@ -69,12 +69,12 @@ export default function ShopByTheme({ lowestPriceLabel = '₹2,499' }) {
             <h4>{category}</h4>
             <div className="theme-design-grid">{themeDesigns.filter(item => (item.category || 'Other') === category).map(item => <article className="theme-design-card" key={item.id}>
               <img src={item.image} alt={item.name} loading="lazy"/>
-              <div className="theme-design-info"><strong>{item.name}</strong><span>{item.shortDesc}</span><b>{formatPrice(item.price)}</b><button type="button" onClick={() => setSelectedDesign(item)}>Select this design</button></div>
+              <div className="theme-design-info"><strong>{item.name}</strong><span>{item.shortDesc}</span><b>{formatPrice(item.price)}</b><button type="button" onClick={() => navigate(`/item/${item.kind}/${item.slug}`)}>View details &amp; order</button></div>
             </article>)}</div>
           </section>) : <div className="theme-no-designs"><strong>No designs assigned to {selectedTheme.label} yet.</strong><p>The admin can add designs or edit existing designs and assign them to this theme. A design will not appear under any other theme unless it is explicitly assigned there.</p></div>}
           {selectedDesign && <div className="theme-selected-design"><span>Selected: <strong>{selectedDesign.name}</strong></span><a className="btn btn-whatsapp btn-sm" href={buildWhatsAppUrl(`Hi ${SITE_CONFIG.brandName}, I am interested in the ${selectedTheme.label} theme and this design: ${selectedDesign.name}. Please share availability and confirm the final price.`)} target="_blank" rel="noreferrer"><MessageCircle size={14}/> Enquire on WhatsApp</a></div>}
         </div>
-        <div className="theme-detail-actions"><button type="button" className="theme-clear-btn" onClick={() => { setSelectedTheme(null); setSelectedDesign(null); }} aria-label="Close theme catalogue"><X size={16}/></button></div>
+        <div className="theme-detail-actions"><button type="button" className="theme-clear-btn" onClick={() => { setSelectedTheme(null); }} aria-label="Close theme catalogue"><X size={16}/></button></div>
       </div>}
     </section>
   );
