@@ -843,9 +843,63 @@ export function getSiteContent() {
 
 export function applySiteContent(content = {}) {
   CURRENT_SITE_CONTENT = content && typeof content === 'object' ? content : {};
+
+  // Rebuild custom catalogue entries from saved admin content without duplicating them.
+  for (let i = DECORATION_PACKAGES.length - 1; i >= 0; i--) if (DECORATION_PACKAGES[i].isCustom) DECORATION_PACKAGES.splice(i, 1);
+  for (let i = CAKES.length - 1; i >= 0; i--) if (CAKES[i].isCustom) CAKES.splice(i, 1);
+
+  for (const [key, saved] of Object.entries(CURRENT_SITE_CONTENT)) {
+    if (!key.startsWith('product:') || !saved || typeof saved !== 'object' || saved.isCustom !== true) continue;
+    const id = key.slice('product:'.length);
+    const kind = saved.kind === 'cake' ? 'cake' : 'decoration';
+    const name = typeof saved.name === 'string' ? saved.name.slice(0, 140) : 'New catalogue item';
+    const slug = typeof saved.slug === 'string' ? saved.slug : id;
+    const price = Math.max(0, Math.min(10000000, Math.round(Number(saved.price) || 0)));
+    const image = typeof saved.image === 'string' ? saved.image : '';
+    const category = typeof saved.category === 'string' ? saved.category.slice(0, 80) : (kind === 'cake' ? 'Custom Cakes' : 'Custom Event Decorations');
+    const weights = typeof saved.weightPrices === 'string'
+      ? saved.weightPrices.split('\n').map(line => line.trim()).filter(Boolean).map(line => {
+          const parts = line.split('=');
+          const amount = Number((parts.pop() || '').trim().replace(/[₹,]/g, ''));
+          const label = parts.join('=').trim();
+          return label && Number.isFinite(amount) && amount >= 0 ? { label, price: Math.round(amount) } : null;
+        }).filter(Boolean)
+      : [];
+    const item = {
+      id, slug, kind, sku: typeof saved.sku === 'string' ? saved.sku : `YS-${id.slice(-6).toUpperCase()}`,
+      name, category, badgeLabel: category, tag: typeof saved.tag === 'string' ? saved.tag : '',
+      featured: false, price: kind === 'cake' && weights.length ? weights[0].price : price,
+      image, gallery: image ? [image] : [],
+      shortDesc: typeof saved.shortDesc === 'string' ? saved.shortDesc.slice(0, 700) : '',
+      fullDesc: typeof saved.fullDesc === 'string' ? saved.fullDesc.slice(0, 3000) : '',
+      isCustom: true,
+    };
+    if (kind === 'cake') {
+      item.weights = weights.length ? weights : [{ label: '1 kg', price }];
+      item.defaultWeightIndex = 0;
+      item.flavourShort = typeof saved.flavourShort === 'string' ? saved.flavourShort : 'Custom flavour';
+      item.weightShort = item.weights.map(w => w.label).join(', ');
+      item.flavourProfile = item.flavourShort;
+      item.egglessAvailable = true;
+      CAKES.push(item);
+      if (!CAKE_CATEGORIES.includes(category)) CAKE_CATEGORIES.push(category);
+    } else {
+      item.palette = '';
+      item.dimensions = '';
+      item.setupTime = '';
+      item.suitability = '';
+      item.inclusions = [];
+      DECORATION_PACKAGES.push(item);
+      if (!DECORATION_CATEGORIES.includes(category)) DECORATION_CATEGORIES.push(category);
+    }
+  }
+
+  // Keep the combined lookup list in sync with both catalogues.
+  ALL_CATALOG_ITEMS.splice(0, ALL_CATALOG_ITEMS.length, ...DECORATION_PACKAGES, ...CAKES);
+
   for (const item of ALL_CATALOG_ITEMS) {
     const saved = CURRENT_SITE_CONTENT[`product:${item.id}`];
-    if (saved && typeof saved === 'object') {
+    if (saved && typeof saved === 'object' && !item.isCustom) {
       if (typeof saved.name === 'string') item.name = saved.name.slice(0, 140);
       if (typeof saved.weightPrices === 'string' && Array.isArray(item.weights)) {
         const lines = saved.weightPrices.split('\n').map((line) => line.trim()).filter(Boolean);
@@ -881,7 +935,6 @@ export function applySiteContent(content = {}) {
   const about = CURRENT_SITE_CONTENT['section:about'];
   if (about && typeof about.image === 'string') SITE_IMAGES.about = about.image;
 }
-
 export function findCatalogItem(kind, slug) {
   return ALL_CATALOG_ITEMS.find(
     (item) => item.kind === kind && item.slug === slug
