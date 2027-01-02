@@ -76,17 +76,22 @@ export default function GalleryPage({ params }) {
             <div>
               <h1 className="display-md">Celebration Gallery</h1>
               <p className="body-lg">
-                Browse balloon arches, ring backdrops, candlelit surprises, and
-                handcrafted celebration cakes styled in soft editorial palettes.
+                Explore decoration and cake design references for different occasions.
+                Use these examples to describe the style you would like to request.
               </p>
             </div>
-            <span className="result-count">{filtered.length} photographs</span>
+            <span className="result-count">{filtered.length} design references</span>
           </div>
         </header>
       </div>
 
       <section className="section-tight">
         <div className="container">
+          <div className="note-callout" role="note" style={{ marginBottom: 20 }}>
+            Gallery images are illustrative references. They may not be photos of
+            completed customer orders or work carried out by this studio. Ask the
+            studio to confirm what can be recreated and the final quote.
+          </div>
           <div className="filter-chips" role="group" aria-label="Filter gallery">
             {GALLERY_CATEGORIES.map((cat) => (
               <button
