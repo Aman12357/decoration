@@ -146,7 +146,6 @@ export async function onRequest(context) {
       const data = await bodyJson(request);
       const email = clean(data.email, 160).toLowerCase();
       const password = typeof data.password === "string" ? data.password : "";
-      if (password.length < 6 || password.length > 8) return fail("Enter your 6–8 character admin password.");
       const admin = await env.DB.prepare("SELECT * FROM admins WHERE email=?").bind(email).first();
       if (!admin) return fail("Email or password is incorrect.", 401);
       const hash = await passwordHash(password, b64ToBytes(admin.password_salt));
