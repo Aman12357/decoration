@@ -20,8 +20,12 @@ export default function ProductCard({
   return (
     <article className="product-card">
       <div className="product-media">
-        <a href={buildHref(detailPath)} aria-label={`View details for ${item.name}`}>
-          <img src={item.image} alt={item.name} loading="lazy" />
+        <a
+          href={buildHref(detailPath)}
+          className="product-media-link"
+          aria-label={`View details for ${item.name}`}
+        >
+          <img src={item.image} alt={item.name} decoding="async" />
         </a>
         {item.tag && <span className="product-tag">{item.tag}</span>}
         <button

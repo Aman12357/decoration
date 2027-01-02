@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowDownUp, Check, ChevronDown, MapPin, Search, SlidersHorizontal, Sparkles, X } from 'lucide-react';
 import { DECORATION_CATEGORIES, DECORATION_PACKAGES, formatPrice } from '../data/siteData.js';
 import ProductCard from '../components/ProductCard.jsx';
+import ShopByTheme from '../components/ShopByTheme.jsx';
 
 const STYLE_FILTERS = ['All styles', 'Arch', 'Simple', 'U Shape', 'Ring', 'Flex', 'Sequence', 'Cabana'];
 const QUICK_CATEGORIES = [
@@ -81,6 +82,8 @@ export default function DecorationsPage({ params, savedIds = [], onToggleSave = 
         <div className="style-filter-row">
           {STYLE_FILTERS.map((item) => <button key={item} type="button" className={style === item ? 'active' : ''} onClick={() => setStyle(item)}>{item}</button>)}
         </div>
+
+        <ShopByTheme />
 
         <div className="marketplace-products-heading">
           <div><span className="marketplace-eyebrow">Made for your moments</span><h2>Balloon Decorations in Kanpur</h2><p>{filtered.length} designs available in this catalogue</p></div>

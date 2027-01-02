@@ -110,7 +110,7 @@ export default function GalleryPage({ params }) {
                   onClick={() => setActiveItemId(item.id)}
                   aria-label={`Inspect ${item.title}`}
                 >
-                  <img src={item.image} alt={item.title} loading="lazy" />
+                  <img src={item.image} alt={item.title} decoding="async" />
                 </button>
                 <div className="gallery-card-caption">
                   <div>
