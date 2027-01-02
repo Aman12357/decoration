@@ -831,6 +831,41 @@ export const FAQS = [
 
 export const ALL_CATALOG_ITEMS = [...DECORATION_PACKAGES, ...CAKES];
 
+export const SITE_IMAGES = {
+  about: './images/about-studio.jpg',
+};
+
+let CURRENT_SITE_CONTENT = {};
+
+export function getSiteContent() {
+  return CURRENT_SITE_CONTENT;
+}
+
+export function applySiteContent(content = {}) {
+  CURRENT_SITE_CONTENT = content && typeof content === 'object' ? content : {};
+  for (const item of ALL_CATALOG_ITEMS) {
+    const saved = CURRENT_SITE_CONTENT[`product:${item.id}`];
+    if (saved && typeof saved === 'object') {
+      if (typeof saved.name === 'string') item.name = saved.name.slice(0, 140);
+      if (Number.isFinite(Number(saved.price))) item.price = Math.max(0, Math.min(10000000, Math.round(Number(saved.price))));
+      if (typeof saved.image === 'string') item.image = saved.image;
+      if (typeof saved.shortDesc === 'string') item.shortDesc = saved.shortDesc.slice(0, 700);
+      if (typeof saved.fullDesc === 'string') item.fullDesc = saved.fullDesc.slice(0, 3000);
+      if (typeof saved.tag === 'string') item.tag = saved.tag.slice(0, 40);
+    }
+  }
+  for (const item of GALLERY_ITEMS) {
+    const saved = CURRENT_SITE_CONTENT[`gallery:${item.id}`];
+    if (saved && typeof saved === 'object') {
+      if (typeof saved.title === 'string') item.title = saved.title.slice(0, 140);
+      if (typeof saved.caption === 'string') item.caption = saved.caption.slice(0, 500);
+      if (typeof saved.image === 'string') item.image = saved.image;
+    }
+  }
+  const about = CURRENT_SITE_CONTENT['section:about'];
+  if (about && typeof about.image === 'string') SITE_IMAGES.about = about.image;
+}
+
 export function findCatalogItem(kind, slug) {
   return ALL_CATALOG_ITEMS.find(
     (item) => item.kind === kind && item.slug === slug
