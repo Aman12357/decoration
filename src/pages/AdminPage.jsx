@@ -119,7 +119,7 @@ export default function AdminPage() {
     picker.type = 'file'; picker.accept = 'image/*'; picker.style.display = 'none';
     document.body.appendChild(picker);
     picker.onchange = async () => {
-      const file = picker.files?.[0]; if (!file) return;
+      const file = picker.files?.[0]; if (!file) { picker.remove(); return; }
       setBusy(true); setError(''); setNotice('');
       try {
         const image = await compressImage(file);
@@ -128,6 +128,7 @@ export default function AdminPage() {
         setNotice('Photo ready. Click Save on this item to publish it.');
       } catch (e) { setError(e.message); } finally { setBusy(false); picker.remove(); }
     };
+    picker.oncancel = () => picker.remove();
     picker.click();
   }
   const tabButton = (id, label, Icon) => <button key={id} onClick={() => { setTab(id); setError(''); setNotice(''); }} style={{ ...secondary, background: tab === id ? '#222' : '#fff', color: tab === id ? '#fff' : '#222', display: 'inline-flex', alignItems: 'center', gap: 8 }}><Icon size={15}/>{label}</button>;
