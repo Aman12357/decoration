@@ -3444,3 +3444,19 @@ html, body, #root, .site-shell, .site-main,
 }
 .site-header, .site-footer { box-shadow: none !important; }
 .product-media, .gallery-card-img-btn, .theme-circle { background-color: #fff !important; }
+
+
+/* Theme selection options */
+.theme-detail-panel { display: block; }
+.theme-option-area { margin-top: 16px; }
+.theme-option-heading { display: block; margin-bottom: 10px; font-size: 13px; color: #242629; }
+.theme-option-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.theme-option-card { display: flex; align-items: flex-start; gap: 9px; padding: 12px; text-align: left; background: #fff; border: 1px solid #e5e1dc; border-radius: 8px; cursor: pointer; }
+.theme-option-card.selected { border-color: #bd4c68; background: #fff9fa; }
+.theme-option-radio { display: grid; place-items: center; width: 18px; height: 18px; flex: 0 0 18px; border: 1px solid #aaa; border-radius: 50%; color: #fff; font-size: 11px; }
+.theme-option-card.selected .theme-option-radio { background: #bd4c68; border-color: #bd4c68; }
+.theme-option-copy strong { display: block; font-size: 12px; color: #242629; }
+.theme-option-copy small { display: block; margin-top: 5px; color: #656970; font-size: 11px; line-height: 1.45; }
+.theme-option-note { margin: 9px 0 0; color: #656970; font-size: 11px; }
+.theme-detail-panel .theme-detail-actions { margin-top: 14px; justify-content: flex-end; }
+@media (max-width: 640px) { .theme-option-grid { grid-template-columns: 1fr; } .theme-detail-panel .theme-detail-actions { justify-content: stretch; } }
