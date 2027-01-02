@@ -847,6 +847,19 @@ export function applySiteContent(content = {}) {
     const saved = CURRENT_SITE_CONTENT[`product:${item.id}`];
     if (saved && typeof saved === 'object') {
       if (typeof saved.name === 'string') item.name = saved.name.slice(0, 140);
+      if (typeof saved.weightPrices === 'string' && Array.isArray(item.weights)) {
+        const lines = saved.weightPrices.split('\\n').map((line) => line.trim()).filter(Boolean);
+        const parsed = lines.map((line) => {
+          const parts = line.split('=');
+          const price = Number((parts.pop() || '').trim().replace(/[₹,]/g, ''));
+          const label = parts.join('=').trim();
+          return label && Number.isFinite(price) && price >= 0 ? { label, price: Math.round(price) } : null;
+        }).filter(Boolean);
+        if (parsed.length) {
+          item.weights = parsed;
+          if (!Number.isFinite(Number(saved.price))) item.price = parsed[0].price;
+        }
+      }
       if (Number.isFinite(Number(saved.price))) item.price = Math.max(0, Math.min(10000000, Math.round(Number(saved.price))));
       if (typeof saved.image === 'string') {
         item.image = saved.image;
