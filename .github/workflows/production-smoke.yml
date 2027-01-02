@@ -1,0 +1,68 @@
+name: Production smoke check
+
+on:
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-smoke
+  cancel-in-progress: true
+
+jobs:
+  smoke-check:
+    name: Check live website and API
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check production storefront, API, and content
+        env:
+          BASE_URL: https://decoration-5b4.pages.dev
+        run: |
+          node --input-type=module <<'NODE'
+          const base = process.env.BASE_URL;
+
+          async function get(path) {
+            let lastError;
+            for (let attempt = 1; attempt <= 3; attempt += 1) {
+              try {
+                const response = await fetch(new URL(path, base), {
+                  headers: { accept: path === "/" ? "text/html" : "application/json" },
+                  signal: AbortSignal.timeout(15000),
+                });
+                if (!response.ok) {
+                  throw new Error(`${path} returned HTTP ${response.status}`);
+                }
+                return response;
+              } catch (error) {
+                lastError = error;
+                if (attempt < 3) await new Promise((resolve) => setTimeout(resolve, 3000));
+              }
+            }
+            throw lastError;
+          }
+
+          const page = await get("/");
+          const html = await page.text();
+          if (!html.toLowerCase().includes("<html")) {
+            throw new Error("Production root did not return an HTML document");
+          }
+          console.log("PASS: production storefront returned HTML");
+
+          const healthResponse = await get("/api/health");
+          const health = await healthResponse.json();
+          if (health.status !== "ok" || health.database !== "connected") {
+            throw new Error("Production API health check did not confirm database connectivity");
+          }
+          console.log("PASS: production API and D1 health check");
+
+          const contentResponse = await get("/api/content");
+          const payload = await contentResponse.json();
+          if (!payload || typeof payload.content !== "object" || payload.content === null) {
+            throw new Error("Production content API returned an unexpected response");
+          }
+          console.log("PASS: production website content API");
+          NODE
