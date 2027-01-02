@@ -848,7 +848,7 @@ export function applySiteContent(content = {}) {
     if (saved && typeof saved === 'object') {
       if (typeof saved.name === 'string') item.name = saved.name.slice(0, 140);
       if (typeof saved.weightPrices === 'string' && Array.isArray(item.weights)) {
-        const lines = saved.weightPrices.split('\\n').map((line) => line.trim()).filter(Boolean);
+        const lines = saved.weightPrices.split('\n').map((line) => line.trim()).filter(Boolean);
         const parsed = lines.map((line) => {
           const parts = line.split('=');
           const price = Number((parts.pop() || '').trim().replace(/[₹,]/g, ''));
