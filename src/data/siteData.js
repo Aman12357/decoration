@@ -873,6 +873,7 @@ export function applySiteContent(content = {}) {
       shortDesc: typeof saved.shortDesc === 'string' ? saved.shortDesc.slice(0, 700) : '',
       fullDesc: typeof saved.fullDesc === 'string' ? saved.fullDesc.slice(0, 3000) : '',
       isCustom: true,
+      themeIds: Array.isArray(saved.themeIds) ? saved.themeIds.filter(id => typeof id === 'string') : [],
     };
     if (kind === 'cake') {
       item.weights = weights.length ? weights : [{ label: '1 kg', price }];
@@ -922,6 +923,7 @@ export function applySiteContent(content = {}) {
       if (typeof saved.shortDesc === 'string') item.shortDesc = saved.shortDesc.slice(0, 700);
       if (typeof saved.fullDesc === 'string') item.fullDesc = saved.fullDesc.slice(0, 3000);
       if (typeof saved.tag === 'string') item.tag = saved.tag.slice(0, 40);
+      if (Array.isArray(saved.themeIds)) item.themeIds = saved.themeIds.filter(id => typeof id === 'string');
     }
   }
   for (const item of GALLERY_ITEMS) {
