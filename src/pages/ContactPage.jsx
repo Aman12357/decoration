@@ -31,6 +31,7 @@ export default function ContactPage({ params }) {
     email: '',
     eventType: 'Birthday Decorations',
     eventDate: '',
+    eventTime: '',
     venue: '',
     palette: '',
     message: '',
@@ -54,6 +55,9 @@ export default function ContactPage({ params }) {
     }));
   }, [params]);
 
+  const now = new Date();
+  const minEventDate = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, '0'), String(now.getDate()).padStart(2, '0')].join('-');
+
   const updateField = (key, value) => {
     setForm((prev) => ({ ...prev, [key]: value }));
     if (errors[key]) {
@@ -69,6 +73,8 @@ export default function ContactPage({ params }) {
       next.email = 'Please enter a valid email address.';
     }
     if (!form.eventDate) next.eventDate = 'Please choose your preferred event date.';
+    else if (form.eventDate < minEventDate) next.eventDate = 'Please choose today or a future date.';
+    if (form.phone.trim() && !/^[+0-9() .-]{8,20}$/.test(form.phone.trim())) next.phone = 'Enter a valid phone or WhatsApp number.';
     setErrors(next);
     return Object.keys(next).length === 0;
   };
@@ -78,17 +84,17 @@ export default function ContactPage({ params }) {
     if (!validate() || saving) return;
     setSaving(true);
     setApiError('');
-    const summaryText = ['Occasion: ' + form.eventType, 'Preferred palette / flavour: ' + form.palette.trim(), form.message.trim() ? 'Notes: ' + form.message.trim() : null].filter(Boolean).join('\n');
+    const summaryText = ['Occasion: ' + form.eventType, form.eventTime ? 'Preferred time: ' + form.eventTime : null, 'Preferred palette / flavour: ' + form.palette.trim(), form.message.trim() ? 'Notes: ' + form.message.trim() : null].filter(Boolean).join('\n');
     try {
       const isCake = form.eventType === 'Custom Cake Order';
       const response = await fetch(isCake ? '/api/orders' : '/api/bookings', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ name: form.name, phone: form.phone, email: form.email, eventDate: form.eventDate, address: form.venue, eventType: form.eventType, itemName: form.eventType, amount: 0, paymentMethod: 'cash', notes: summaryText }),
+        body: JSON.stringify({ name: form.name, phone: form.phone, email: form.email, eventDate: form.eventDate, eventTime: form.eventTime, address: form.venue, eventType: form.eventType, itemName: form.eventType, amount: 0, paymentMethod: 'cash', notes: summaryText }),
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || 'Could not save your request. Please try again.');
-      const waMessage = ['Hi ' + SITE_CONFIG.brandName + ', I have submitted a celebration request.', 'Reference: ' + result.reference, 'Name: ' + form.name.trim(), 'Phone: ' + form.phone.trim(), form.email.trim() ? 'Email: ' + form.email.trim() : null, 'Occasion: ' + form.eventType, 'Date: ' + form.eventDate, form.venue.trim() ? 'Venue / Area: ' + form.venue.trim() : null, form.palette.trim() ? 'Palette / Flavour: ' + form.palette.trim() : null, form.message.trim() ? 'Notes: ' + form.message.trim() : null].filter(Boolean).join('\n');
+      const waMessage = ['Hi ' + SITE_CONFIG.brandName + ', I have submitted a celebration request.', 'Reference: ' + result.reference, 'Name: ' + form.name.trim(), 'Phone: ' + form.phone.trim(), form.email.trim() ? 'Email: ' + form.email.trim() : null, 'Occasion: ' + form.eventType, 'Date: ' + form.eventDate, form.eventTime ? 'Preferred time: ' + form.eventTime : null, form.venue.trim() ? 'Venue / Area: ' + form.venue.trim() : null, form.palette.trim() ? 'Palette / Flavour: ' + form.palette.trim() : null, form.message.trim() ? 'Notes: ' + form.message.trim() : null].filter(Boolean).join('\n');
       setSubmitted({ name: form.name.trim(), eventType: form.eventType, eventDate: form.eventDate, reference: result.reference, waUrl: buildWhatsAppUrl(waMessage) });
     } catch (error) {
       setApiError(error.message || 'Could not save your request.');
@@ -213,12 +219,23 @@ export default function ContactPage({ params }) {
                   <input
                     id="enq-date"
                     type="date"
+                    min={minEventDate}
                     value={form.eventDate}
                     onChange={(e) => updateField('eventDate', e.target.value)}
                   />
                   {errors.eventDate && (
                     <span className="field-error">{errors.eventDate}</span>
                   )}
+                </div>
+
+                <div className="field">
+                  <label htmlFor="enq-time">Preferred Setup / Delivery Time (optional)</label>
+                  <input
+                    id="enq-time"
+                    type="time"
+                    value={form.eventTime}
+                    onChange={(e) => updateField('eventTime', e.target.value)}
+                  />
                 </div>
 
                 <div className="field">
