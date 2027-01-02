@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowDownUp,
+  ArrowRight,
   Check,
   ChevronDown,
   ChevronRight,
@@ -18,6 +19,39 @@ import {
 import { buildHref } from '../lib/router.js';
 import ProductCard from '../components/ProductCard.jsx';
 import ShopByTheme from '../components/ShopByTheme.jsx';
+
+const OCCASION_CARDS = [
+  {
+    label: 'Birthday',
+    category: 'Birthday Decorations',
+    image: './images/occasions/birthday.webp',
+  },
+  {
+    label: 'Kids’ Party',
+    category: 'Balloon Backdrops',
+    image: './images/occasions/kids-party.webp',
+  },
+  {
+    label: 'Newborn',
+    category: 'Room Decorations',
+    image: './images/occasions/newborn.webp',
+  },
+  {
+    label: 'Baby Shower',
+    category: 'Baby Shower Decorations',
+    image: './images/occasions/baby-shower.webp',
+  },
+  {
+    label: 'Wedding',
+    category: 'Anniversary Decorations',
+    image: './images/occasions/wedding.webp',
+  },
+  {
+    label: 'Corporate',
+    category: 'Custom Event Decorations',
+    image: './images/occasions/corporate.webp',
+  },
+];
 
 const EXPLORE_CIRCLES = [
   {
@@ -139,6 +173,83 @@ export default function DecorationsPage({
           <a href={buildHref('/about')} className="theme-about-link">
             About <ChevronDown size={13} aria-hidden="true" />
           </a>
+        </div>
+
+        <div className="occasion-block">
+          <div className="occasion-heading-row">
+            <h2 className="theme-heading">
+              Shop by occasion
+              <svg
+                className="theme-burst"
+                viewBox="0 0 28 24"
+                aria-hidden="true"
+                fill="none"
+              >
+                <path
+                  d="M4 12L10 3"
+                  stroke="#C94A77"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M10 15L21 9"
+                  stroke="#C94A77"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M12 20L24 19"
+                  stroke="#C94A77"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </h2>
+            <button
+              type="button"
+              className="occasion-view-all"
+              onClick={() => {
+                setCategory('All');
+                window.setTimeout(() => {
+                  document.getElementById('marketplace-products-heading')?.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start',
+                  });
+                }, 80);
+              }}
+            >
+              View all <ArrowRight size={15} aria-hidden="true" />
+            </button>
+          </div>
+
+          <div className="occasion-grid" role="list" aria-label="Shop by occasion">
+            {OCCASION_CARDS.map((item) => {
+              const isSelected = category === item.category;
+              return (
+                <button
+                  key={item.label}
+                  type="button"
+                  role="listitem"
+                  className={`occasion-card${isSelected ? ' active' : ''}`}
+                  onClick={() => {
+                    setCategory(item.category);
+                    window.setTimeout(() => {
+                      document.getElementById('marketplace-products-heading')?.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start',
+                      });
+                    }, 80);
+                  }}
+                  aria-pressed={isSelected}
+                >
+                  <span className="occasion-card-img">
+                    <img src={item.image} alt={item.label} decoding="async" />
+                  </span>
+                  <span className="occasion-card-label">{item.label}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         <div className="explore-more-block">
