@@ -81,6 +81,13 @@ export const PARTY_THEMES = [
 export default function ShopByTheme({ lowestPriceLabel = '₹2,499' }) {
   const [selectedTheme, setSelectedTheme] = useState(null);
   const [expanded, setExpanded] = useState(false);
+  const [selectedOption, setSelectedOption] = useState('standard');
+
+  const THEME_OPTIONS = [
+    { id: 'basic', title: 'Basic balloon setup', detail: 'A simple balloon arrangement in your chosen theme.' },
+    { id: 'standard', title: 'Backdrop + balloon decoration', detail: 'A themed backdrop with a coordinated balloon arrangement.' },
+    { id: 'premium', title: 'Premium full setup', detail: 'A larger themed setup with extra styling and photo-area details.' },
+  ];
 
   useEffect(() => {
     const applyThemeImages = () => {
@@ -176,7 +183,7 @@ export default function ShopByTheme({ lowestPriceLabel = '₹2,499' }) {
               type="button"
               role="listitem"
               className={`theme-card${isSelected ? ' active' : ''}`}
-              onClick={() => setSelectedTheme(isSelected ? null : theme)}
+              onClick={() => { setSelectedTheme(isSelected ? null : theme); setSelectedOption('standard'); }}
               aria-pressed={isSelected}
             >
               <span className="theme-circle">
@@ -194,42 +201,28 @@ export default function ShopByTheme({ lowestPriceLabel = '₹2,499' }) {
       </div>
 
       {selectedTheme && (
-        <div
-          className="theme-detail-bar"
-          role="region"
-          aria-label={`${selectedTheme.label} theme enquiry`}
-        >
+        <div className="theme-detail-bar theme-detail-panel" role="region" aria-label={`${selectedTheme.label} theme options`}>
           <div className="theme-detail-left">
-            <img
-              src={selectedTheme.image}
-              alt={selectedTheme.label}
-              className="theme-detail-thumb"
-            />
-            <div>
-              <strong>{selectedTheme.label} Theme Decoration</strong>
-              <span>{selectedTheme.desc}</span>
+            <img src={selectedTheme.image} alt={selectedTheme.label} className="theme-detail-thumb" />
+            <div><strong>{selectedTheme.label} Theme Decoration</strong><span>{selectedTheme.desc}</span></div>
+          </div>
+          <div className="theme-option-area">
+            <strong className="theme-option-heading">Choose your decoration option</strong>
+            <div className="theme-option-grid">
+              {THEME_OPTIONS.map((option) => (
+                <button type="button" key={option.id} className={`theme-option-card${selectedOption === option.id ? ' selected' : ''}`} onClick={() => setSelectedOption(option.id)} aria-pressed={selectedOption === option.id}>
+                  <span className="theme-option-radio" aria-hidden="true">{selectedOption === option.id ? '✓' : ''}</span>
+                  <span className="theme-option-copy"><strong>{option.title}</strong><small>{option.detail}</small></span>
+                </button>
+              ))}
             </div>
+            <p className="theme-option-note">Final design, inclusions and price will be confirmed for your event.</p>
           </div>
           <div className="theme-detail-actions">
-            <a
-              href={buildWhatsAppUrl(
-                `Hi ${SITE_CONFIG.brandName}, I am interested in a "${selectedTheme.label}" theme balloon decoration in Kanpur. Please share setup designs and pricing.`
-              )}
-              target="_blank"
-              rel="noreferrer"
-              className="btn btn-whatsapp btn-sm"
-            >
-              <MessageCircle size={14} aria-hidden="true" />
-              Enquire for {selectedTheme.label}
+            <a href={buildWhatsAppUrl(`Hi ${SITE_CONFIG.brandName}, I am interested in the "${selectedTheme.label}" theme in Kanpur. My preferred option is: ${THEME_OPTIONS.find((option) => option.id === selectedOption)?.title || 'Standard setup'}. Please share available designs and the final price.`)} target="_blank" rel="noreferrer" className="btn btn-whatsapp btn-sm">
+              <MessageCircle size={14} aria-hidden="true" /> Continue on WhatsApp
             </a>
-            <button
-              type="button"
-              className="theme-clear-btn"
-              onClick={() => setSelectedTheme(null)}
-              aria-label="Clear selected theme"
-            >
-              <X size={16} />
-            </button>
+            <button type="button" className="theme-clear-btn" onClick={() => setSelectedTheme(null)} aria-label="Clear selected theme"><X size={16} /></button>
           </div>
         </div>
       )}
