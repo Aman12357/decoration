@@ -54,8 +54,25 @@ function makeReference() {
   return "YS-" + new Date().getFullYear().toString().slice(-2) + "-" + crypto.randomUUID().slice(0, 6).toUpperCase();
 }
 async function bodyJson(request, maxBytes = 16000) {
-  if (Number(request.headers.get("content-length") || 0) > maxBytes) throw new Error("Request too large.");
-  try { return await request.json(); } catch { throw new Error("Please send valid form data."); }
+  const declaredLength = Number(request.headers.get("content-length") || 0);
+  if (declaredLength > maxBytes) {
+    const error = new Error("Request too large.");
+    error.status = 413;
+    throw error;
+  }
+  const body = await request.arrayBuffer();
+  if (body.byteLength > maxBytes) {
+    const error = new Error("Request too large.");
+    error.status = 413;
+    throw error;
+  }
+  try {
+    return JSON.parse(new TextDecoder().decode(body));
+  } catch {
+    const error = new Error("Please send valid form data.");
+    error.status = 400;
+    throw error;
+  }
 }
 async function rateLimit(db, request, action) {
   const ip = request.headers.get("CF-Connecting-IP") || "unknown";
@@ -161,7 +178,7 @@ export async function onRequest(context) {
       const email = clean(data.email, 160).toLowerCase();
       const password = typeof data.password === "string" ? data.password : "";
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail("Enter a valid admin email.");
-      if (password.length < 6 || password.length > 8) return fail("Use an admin password between 6 and 8 characters.");
+      if (password.length < 12 || password.length > 64) return fail("Use an admin password between 12 and 64 characters.");
       const salt = crypto.getRandomValues(new Uint8Array(16));
       const hash = await passwordHash(password, salt);
       const id = randomId();
@@ -177,7 +194,7 @@ export async function onRequest(context) {
       const email = clean(data.email, 160).toLowerCase();
       const password = typeof data.password === "string" ? data.password : "";
       const admin = await env.DB.prepare("SELECT * FROM admins WHERE email=?").bind(email).first();
-      if (!admin) return fail("Email or password is incorrect.", 401);
+      if (!admin || password.length > 64) return fail("Email or password is incorrect.", 401);
       const hash = await passwordHash(password, b64ToBytes(admin.password_salt));
       if (hash !== admin.password_hash) return fail("Email or password is incorrect.", 401);
       const token = await makeSession(admin, env.SESSION_SECRET);
@@ -217,6 +234,8 @@ export async function onRequest(context) {
     }
     return fail("API route not found.", 404);
   } catch (error) {
-    return fail(error?.message || "Something went wrong.", 500);
+    if (error?.status === 400 || error?.status === 413) return fail(error.message, error.status);
+    console.error("API request failed", error);
+    return fail("Something went wrong. Please try again.", 500);
   }
 }
