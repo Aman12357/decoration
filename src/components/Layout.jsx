@@ -358,7 +358,7 @@ export default function Layout({
         </nav>
       </header>
 
-      <main className="site-main">{children}</main>
+      <main className="site-main" id="main-content" tabIndex="-1">{children}</main>
 
       <footer className="site-footer">
         <div className="container">
