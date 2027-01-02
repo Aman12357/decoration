@@ -21,7 +21,7 @@ async function compressImage(file) {
   bitmap.close?.();
   const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/webp', 0.72));
   if (!blob) throw new Error('Could not process this image.');
-  if (blob.size > 380 * 1024) throw new Error('Image is still too large after compression. Choose a smaller photo.');
+  if (blob.size > 340 * 1024) throw new Error('Image is still too large after compression. Choose a smaller photo.');
   return await new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(reader.result);
@@ -148,7 +148,7 @@ export default function AdminPage() {
         <img src={value.image || fallback.image} alt={imageAlt || title} style={{ width: 108, height: 82, objectFit: 'cover', borderRadius: 7, border: '1px solid #eee', background: '#fff' }}/>
         <div style={{ display: 'grid', gap: 8 }}>
           <button disabled={busy} onClick={() => imageField(key, fallback)} style={{ ...secondary, display: 'inline-flex', alignItems: 'center', gap: 7 }}><ImagePlus size={14}/>Upload / replace photo</button>
-          <span style={{ color: '#777', fontSize: 12 }}>WebP photo, compressed automatically. Max 380 KB after compression.</span>
+          <span style={{ color: '#777', fontSize: 12 }}>WebP photo, compressed automatically. Max 340 KB after compression.</span>
         </div>
       </div>
     </article>;
