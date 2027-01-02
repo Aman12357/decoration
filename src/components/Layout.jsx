@@ -142,9 +142,9 @@ export default function Layout({
     setCityModalOpen(false);
   };
 
-  const openKanpurDecorations = () => {
-    handleCityPick('Kanpur');
-    window.location.hash = buildHref('/decorations');
+  const selectKanpur = () => {
+    onSelectCity('Kanpur');
+    setCityModalOpen(false);
   };
 
   const handleSearchFormSubmit = (e) => {
@@ -327,14 +327,14 @@ export default function Layout({
                 </a>
               ))}
 
-              <button
-                type="button"
-                className="bd-subnav-link bd-subnav-btn"
-                onClick={openKanpurDecorations}
+              <a
+                href={buildHref('/decorations')}
+                className={`bd-subnav-link${isNavActive('/decorations') ? ' active' : ''}`}
+                onClick={selectKanpur}
                 aria-label="View balloon decorations in Kanpur"
               >
                 Kanpur
-              </button>
+              </a>
 
               <button
                 type="button"
@@ -465,17 +465,17 @@ export default function Layout({
                   <ChevronRight size={16} aria-hidden="true" />
                 </a>
               ))}
-              <button
-                type="button"
+              <a
+                href={buildHref('/decorations')}
                 className="mobile-nav-link"
                 onClick={() => {
+                  selectKanpur();
                   setMobileOpen(false);
-                  openKanpurDecorations();
                 }}
               >
-                Balloon Decoration in Kanpur
+                Kanpur
                 <ChevronRight size={16} aria-hidden="true" />
-              </button>
+              </a>
               <a
                 href={buildHref('/admin')}
                 className={`mobile-nav-link${pathname === '/admin' ? ' active' : ''}`}
