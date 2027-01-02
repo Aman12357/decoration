@@ -128,7 +128,7 @@ export default function AdminPage() {
     setRecords([]); setMode('login');
   }
   function field(key, label, type) {
-    return <label style={{ display: 'grid', gap: 7, color: '#444', fontSize: 14, fontWeight: 600 }}>{label}<input required type={type || 'text'} minLength={key === 'password' && mode === 'setup' ? 6 : undefined} maxLength={key === 'password' && mode === 'setup' ? 8 : undefined} value={form[key]} onChange={e => setForm(p => ({ ...p, [key]: e.target.value }))} style={inputStyle} /></label>;
+    return <label style={{ display: 'grid', gap: 7, color: '#444', fontSize: 14, fontWeight: 600 }}>{label}<input required type={type || 'text'} minLength={key === 'password' && mode === 'setup' ? 12 : undefined} maxLength={key === 'password' ? 64 : undefined} autoComplete={key === 'password' ? (mode === 'setup' ? 'new-password' : 'current-password') : key === 'email' ? 'username' : 'off'} value={form[key]} onChange={e => setForm(p => ({ ...p, [key]: e.target.value }))} style={inputStyle} /></label>;
   }
   function savedValue(key, fallback = {}) { return content[key] || fallback; }
   function patchDraft(key, fallback, fieldName, value) {
@@ -217,7 +217,7 @@ export default function AdminPage() {
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}><ShieldCheck size={28} color="#222"/><div><h1 style={{ margin: 0, fontSize: 25 }}>Studio Admin</h1><p style={{ margin: '4px 0 0', color: '#666', fontSize: 13 }}>{mode === 'setup' ? 'Create the first administrator account' : 'Sign in to manage your website'}</p></div></div>
         {mode === 'setup' && field('setupKey', 'One-time setup key', 'password')}
         {field('email', 'Admin email', 'email')}
-        {field('password', mode === 'setup' ? 'Password (6–8 characters)' : 'Password', 'password')}
+        {field('password', mode === 'setup' ? 'Password (12–64 characters)' : 'Password', 'password')}
         {mode === 'not-configured' && <p style={{ color: '#555', background: '#f5f5f5', padding: 13, borderRadius: 7 }}>Add ADMIN_SETUP_KEY and SESSION_SECRET as encrypted secrets in Cloudflare Pages, then reload this page.</p>}
         {mode === 'error' && <p>Could not connect to the admin API. Try again after deployment.</p>}
         {error && <p role="alert" style={{ color: '#a12d2d', margin: 0 }}>{error}</p>}
