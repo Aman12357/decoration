@@ -289,6 +289,11 @@ export default function ItemDetailPage({
                   ? selectedWeight.label
                   : 'Starting estimate · Setup and delivery details confirmed on booking'}
               </p>
+              <p className="body-sm" role="note">
+                This listing uses an illustrative design reference. The displayed
+                amount is indicative; confirm the final design, availability,
+                inclusions, and price with the studio before ordering.
+              </p>
             </div>
 
             {/* Honest combo/pairing ticket matching reference coupon card style */}
