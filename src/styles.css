@@ -4541,3 +4541,34 @@ html, body, #root, .site-shell, .site-main,
   .panel-card { padding: 16px; }
   .form-success { padding: 14px; }
 }
+
+
+/* Phase 5: keyboard access and motion preferences */
+.skip-to-content {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 1000;
+  padding: 10px 14px;
+  transform: translateY(-160%);
+  border: 1px solid #222;
+  border-radius: 5px;
+  background: #fff;
+  color: #222;
+  font-weight: 700;
+}
+.skip-to-content:focus {
+  transform: translateY(0);
+}
+#main-content:focus {
+  outline: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
