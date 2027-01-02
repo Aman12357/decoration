@@ -70,6 +70,7 @@ export default function DecorationsPage({
   city = 'Kanpur',
   externalSearch,
   onSearchChange,
+  onOpenCityModal = () => {},
 }) {
   const [category, setCategory] = useState('All');
   const [style, setStyle] = useState('All styles');
@@ -142,9 +143,11 @@ export default function DecorationsPage({
       <div className="marketplace-breadcrumb">
         <a href={buildHref('/')}>Home</a>
         <ChevronRight size={12} aria-hidden="true" />
-        <span>Balloon Decorations</span>
+        <a href={buildHref('/decorations')}>Balloon Decorations</a>
         <ChevronRight size={12} aria-hidden="true" />
-        <strong>{city}</strong>
+        <button type="button" className="marketplace-breadcrumb-city" onClick={onOpenCityModal} aria-label={`Change city, currently ${city}`}>
+          {city}
+        </button>
       </div>
 
       <section className="marketplace-intro explore-hero">
