@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowLeft, LogOut, RefreshCw, ShieldCheck, ImagePlus, Save, Package, Images, Palette, Settings, Search } from 'lucide-react';
+import { ArrowLeft, LogOut, RefreshCw, ShieldCheck, ImagePlus, Save, Package, Images, Palette, Settings, Search, Download, X } from 'lucide-react';
 import { ALL_CATALOG_ITEMS, GALLERY_ITEMS, SITE_IMAGES, applySiteContent } from '../data/siteData.js';
 import { PARTY_THEMES } from '../components/ShopByTheme.jsx';
 
@@ -102,6 +102,26 @@ export default function AdminPage() {
       await api('/api/admin/requests/' + id, { method: 'PATCH', body: JSON.stringify(patch) });
       await refresh();
     } catch (e) { setError(e.message); } finally { setBusy(false); }
+  }
+  function exportOrders() {
+    const columns = ['reference', 'request_type', 'customer_name', 'phone', 'email', 'item_name', 'event_date', 'event_time', 'address', 'notes', 'amount', 'payment_method', 'payment_status', 'status'];
+    const safeCell = value => {
+      let text = String(value ?? '');
+      if (['=', '+', '-', '@', '\\t', '\\r'].includes(text.charAt(0))) text = "'" + text;
+      return '"' + text.replace(/"/g, '""') + '"';
+    };
+    const csv = [columns, ...visibleRecords.map(record => columns.map(key => record[key] ?? ''))]
+      .map(row => row.map(safeCell).join(',')).join('\\r\\n');
+    const blob = new Blob(['\\uFEFF', csv], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'decoration-orders-' + new Date().toISOString().slice(0, 10) + '.csv';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setNotice('CSV export prepared for ' + visibleRecords.length + ' visible orders.');
   }
   async function logout() {
     try { await api('/api/admin/logout', { method: 'POST', body: '{}' }); } catch {}
@@ -218,6 +238,10 @@ export default function AdminPage() {
         {tab === 'orders' ? <>
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'center', flexWrap: 'wrap', marginBottom: 16 }}><h2 style={{ margin: 0 }}>Orders & Bookings</h2><button onClick={refresh} disabled={busy} style={secondary}><RefreshCw size={14}/> Refresh</button></div>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 18 }}>{['all', ...statuses].map(s => <button key={s} onClick={() => setFilter(s)} style={{ ...secondary, background: filter === s ? '#222' : '#fff', color: filter === s ? '#fff' : '#222', textTransform: 'capitalize' }}>{s === 'all' ? 'All requests' : s}</button>)}</div>
+          <div style={{ display: 'flex', gap: 9, flexWrap: 'wrap', marginBottom: 12 }}>
+            <button type="button" disabled={!visibleRecords.length} onClick={exportOrders} style={{ ...secondary, display: 'inline-flex', alignItems: 'center', gap: 7 }}><Download size={14}/> Export visible orders (CSV)</button>
+            <button type="button" onClick={() => { setOrderSearch(''); setPaymentFilter('all'); setFilter('all'); }} style={{ ...secondary, display: 'inline-flex', alignItems: 'center', gap: 7 }}><X size={14}/> Clear filters</button>
+          </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,220px),1fr))', gap: 10, marginBottom: 18 }}>
             <label style={{ display: 'flex', alignItems: 'center', gap: 9, border: '1px solid #dedede', borderRadius: 7, padding: '0 11px', background: '#fff', color: '#666' }}><Search size={16}/><input type="search" value={orderSearch} onChange={e => setOrderSearch(e.target.value)} placeholder="Search name, phone, item or reference" aria-label="Search orders" style={{ ...inputStyle, border: 0, padding: '11px 0', outline: 0 }}/></label>
             <select value={paymentFilter} onChange={e => setPaymentFilter(e.target.value)} aria-label="Filter by payment status" style={inputStyle}><option value="all">All payment statuses</option>{payments.map(value => <option key={value} value={value}>{value[0].toUpperCase()+value.slice(1)}</option>)}</select>
