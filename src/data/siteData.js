@@ -858,7 +858,7 @@ export function applySiteContent(content = {}) {
     const image = typeof saved.image === 'string' ? saved.image : '';
     const category = typeof saved.category === 'string' ? saved.category.slice(0, 80) : (kind === 'cake' ? 'Custom Cakes' : 'Custom Event Decorations');
     const weights = typeof saved.weightPrices === 'string'
-      ? saved.weightPrices.split('\\n').map(line => line.trim()).filter(Boolean).map(line => {
+      ? saved.weightPrices.split('\n').map(line => line.trim()).filter(Boolean).map(line => {
           const parts = line.split('=');
           const amount = Number((parts.pop() || '').trim().replace(/[₹,]/g, ''));
           const label = parts.join('=').trim();
@@ -902,7 +902,7 @@ export function applySiteContent(content = {}) {
     if (saved && typeof saved === 'object' && !item.isCustom) {
       if (typeof saved.name === 'string') item.name = saved.name.slice(0, 140);
       if (typeof saved.weightPrices === 'string' && Array.isArray(item.weights)) {
-        const lines = saved.weightPrices.split('\\n').map((line) => line.trim()).filter(Boolean);
+        const lines = saved.weightPrices.split('\n').map((line) => line.trim()).filter(Boolean);
         const parsed = lines.map((line) => {
           const parts = line.split('=');
           const price = Number((parts.pop() || '').trim().replace(/[₹,]/g, ''));
