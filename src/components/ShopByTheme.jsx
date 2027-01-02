@@ -88,6 +88,7 @@ export default function ShopByTheme({ lowestPriceLabel = '₹2,499' }) {
       PARTY_THEMES.forEach((theme) => {
         const saved = content[`theme:${theme.id}`];
         if (saved && typeof saved.image === 'string') theme.image = saved.image;
+        if (saved && typeof saved.desc === 'string') theme.desc = saved.desc;
       });
       setSelectedTheme((current) => current ? { ...current, ...(content[`theme:${current.id}`] || {}) } : current);
     };
