@@ -72,7 +72,7 @@ export default function ShopByTheme({ lowestPriceLabel = '₹2,499' }) {
               <div className="theme-design-info"><strong>{item.name}</strong><span>{item.shortDesc}</span><b>{formatPrice(item.price)}</b><button type="button" onClick={() => navigate(`/item/${item.kind}/${item.slug}`)}>View details &amp; order</button></div>
             </article>)}</div>
           </section>) : <div className="theme-no-designs"><strong>No designs assigned to {selectedTheme.label} yet.</strong><p>The admin can add designs or edit existing designs and assign them to this theme. A design will not appear under any other theme unless it is explicitly assigned there.</p></div>}
-          {selectedDesign && <div className="theme-selected-design"><span>Selected: <strong>{selectedDesign.name}</strong></span><a className="btn btn-whatsapp btn-sm" href={buildWhatsAppUrl(`Hi ${SITE_CONFIG.brandName}, I am interested in the ${selectedTheme.label} theme and this design: ${selectedDesign.name}. Please share availability and confirm the final price.`)} target="_blank" rel="noreferrer"><MessageCircle size={14}/> Enquire on WhatsApp</a></div>}
+
         </div>
         <div className="theme-detail-actions"><button type="button" className="theme-clear-btn" onClick={() => { setSelectedTheme(null); }} aria-label="Close theme catalogue"><X size={16}/></button></div>
       </div>}
