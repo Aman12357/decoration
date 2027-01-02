@@ -1,7 +1,7 @@
 import React from 'react';
 import { Heart, MessageCircle } from 'lucide-react';
 import { SITE_CONFIG, buildWhatsAppUrl, formatPrice } from '../data/siteData.js';
-import { buildHref } from '../lib/router.js';
+import { useRouter } from '../lib/router.js';
 
 export default function ProductCard({
   item,
@@ -10,7 +10,9 @@ export default function ProductCard({
   showCakeMeta = false,
   actionLabelOverride,
 }) {
+  const { navigate } = useRouter();
   const isCake = item.kind === 'cake';
+  const openDetails = () => navigate(detailPath);
   const detailPath = `/item/${item.kind}/${item.slug}`;
   const actionLabel = actionLabelOverride || (isCake ? 'Order' : 'Enquire');
   const waMessage = isCake
@@ -21,7 +23,8 @@ export default function ProductCard({
     <article className="product-card">
       <div className="product-media">
         <a
-          href={buildHref(detailPath)}
+          href={`#${detailPath}`}
+          onClick={(event) => { event.preventDefault(); openDetails(); }}
           className="product-media-link"
           aria-label={`View details for ${item.name}`}
         >
@@ -49,7 +52,7 @@ export default function ProductCard({
           <span className="product-price">{formatPrice(item.price)}</span>
         </div>
 
-        <a href={buildHref(detailPath)} className="product-title">
+        <a href={`#${detailPath}`} onClick={(event) => { event.preventDefault(); openDetails(); }} className="product-title">
           {item.name}
         </a>
 
@@ -69,9 +72,9 @@ export default function ProductCard({
         <div className="product-card-divider" aria-hidden="true" />
 
         <div className="product-actions">
-          <a href={buildHref(detailPath)} className="btn btn-outline btn-sm">
+          <button type="button" onClick={openDetails} className="btn btn-outline btn-sm">
             View Details
-          </a>
+          </button>
           <a
             href={buildWhatsAppUrl(waMessage)}
             target="_blank"
