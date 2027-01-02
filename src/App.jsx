@@ -9,7 +9,7 @@ import GalleryPage from './pages/GalleryPage.jsx';
 import AboutPage from './pages/AboutPage.jsx';
 import ContactPage from './pages/ContactPage.jsx';
 import AdminPage from './pages/AdminPage.jsx';
-import { SITE_CONFIG } from './data/siteData.js';
+import { SITE_CONFIG, applySiteContent } from './data/siteData.js';
 
 const STORAGE_KEY = 'atelier_fete_shortlist_v1';
 const CITY_STORAGE_KEY = 'celebration_studio_city_v1';
@@ -37,6 +37,21 @@ export default function App() {
   const [savedIds, setSavedIds] = useState(readSaved);
   const [city, setCity] = useState(readCity);
   const [headerSearch, setHeaderSearch] = useState(() => params.get('q') || '');
+  const [, setContentVersion] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/content')
+      .then((response) => response.ok ? response.json() : Promise.reject(new Error('Content unavailable')))
+      .then((data) => {
+        if (!active) return;
+        applySiteContent(data.content || {});
+        window.dispatchEvent(new Event('site-content-updated'));
+        setContentVersion((version) => version + 1);
+      })
+      .catch(() => {});
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     try {

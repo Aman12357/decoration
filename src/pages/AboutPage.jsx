@@ -6,7 +6,7 @@ import {
   MessageCircle,
   Palette,
 } from 'lucide-react';
-import { CRAFT_PILLARS, PROCESS_STEPS, SITE_CONFIG } from '../data/siteData.js';
+import { CRAFT_PILLARS, PROCESS_STEPS, SITE_CONFIG, SITE_IMAGES } from '../data/siteData.js';
 import { buildHref } from '../lib/router.js';
 import Breadcrumb from '../components/Breadcrumb.jsx';
 import CtaBanner from '../components/CtaBanner.jsx';
@@ -43,7 +43,7 @@ export default function AboutPage() {
         <div className="container story-grid">
           <div className="story-media">
             <img
-              src="./images/about-studio.jpg"
+              src={SITE_IMAGES.about}
               alt="Matte latex balloon colour swatches, silk ribbons, eucalyptus sprigs, and studio sketch notebook"
             />
           </div>

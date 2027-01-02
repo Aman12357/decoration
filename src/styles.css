@@ -24,11 +24,11 @@
   --bg: #ffffff;
   --surface: #ffffff;
   --surface-lowest: #ffffff;
-  --surface-low: #fafafa;
-  --surface-container: #f5f5f5;
-  --surface-high: #eeeeee;
-  --surface-highest: #e5e5e5;
-  --surface-variant: #eeeeee;
+  --surface-low: #ffffff;
+  --surface-container: #ffffff;
+  --surface-high: #ffffff;
+  --surface-highest: #ffffff;
+  --surface-variant: #ffffff;
   --ink: #222222;
   --ink-muted: #555555;
   --ink-subtle: #777777;
@@ -3389,3 +3389,16 @@ button, a { -webkit-tap-highlight-color: transparent; }
     font-size: 13px;
   }
 }
+
+/* Plain white site-wide background */
+html, body, #root, .site-shell, .site-main,
+.site-header, .site-footer, .section, .section-tight, .section-tinted,
+.page-hero, .hero-section, .hero-section.hero-bold, .hero-bold-media,
+.marketplace-page, .marketplace-intro, .marketplace-catalog,
+.marketplace-filter-panel, .theme-section, .theme-detail-bar,
+.story-grid, .feature-card, .product-card, .product-body,
+.gallery-card, .note-callout, .cta-banner, .site-footer {
+  background-color: #fff !important;
+}
+.site-header, .site-footer { box-shadow: none !important; }
+.product-media, .gallery-card-img-btn, .theme-circle { background-color: #fff !important; }
