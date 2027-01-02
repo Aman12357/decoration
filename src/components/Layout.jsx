@@ -42,6 +42,8 @@ const SEARCH_HINTS = [
 ];
 
 const SUBNAV_ITEMS = [
+  { label: 'Home', to: '/', hasMenu: false },
+  { label: 'Balloon Decoration', to: '/decorations', hasMenu: false },
   { label: 'Birthday', to: '/decorations', params: { category: 'Birthday Decorations' }, hasMenu: true },
   { label: 'Anniversary', to: '/decorations', params: { category: 'Anniversary Decorations' }, hasMenu: true },
   { label: 'Baby & Kids', to: '/decorations', params: { category: 'Baby Shower Decorations' }, hasMenu: true },
@@ -138,6 +140,11 @@ export default function Layout({
     onSelectCity(cleaned);
     setCustomCity('');
     setCityModalOpen(false);
+  };
+
+  const openKanpurDecorations = () => {
+    handleCityPick('Kanpur');
+    window.location.hash = buildHref('/decorations');
   };
 
   const handleSearchFormSubmit = (e) => {
@@ -323,6 +330,15 @@ export default function Layout({
               <button
                 type="button"
                 className="bd-subnav-link bd-subnav-btn"
+                onClick={openKanpurDecorations}
+                aria-label="View balloon decorations in Kanpur"
+              >
+                Kanpur
+              </button>
+
+              <button
+                type="button"
+                className="bd-subnav-link bd-subnav-btn"
                 onClick={() => setCityModalOpen(true)}
               >
                 Cities
@@ -449,6 +465,17 @@ export default function Layout({
                   <ChevronRight size={16} aria-hidden="true" />
                 </a>
               ))}
+              <button
+                type="button"
+                className="mobile-nav-link"
+                onClick={() => {
+                  setMobileOpen(false);
+                  openKanpurDecorations();
+                }}
+              >
+                Balloon Decoration in Kanpur
+                <ChevronRight size={16} aria-hidden="true" />
+              </button>
               <a
                 href={buildHref('/admin')}
                 className={`mobile-nav-link${pathname === '/admin' ? ' active' : ''}`}
