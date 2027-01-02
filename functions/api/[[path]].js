@@ -131,7 +131,7 @@ export async function onRequest(context) {
       const email = clean(data.email, 160).toLowerCase();
       const password = typeof data.password === "string" ? data.password : "";
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail("Enter a valid admin email.");
-      if (password.length < 12 || password.length > 128) return fail("Use an admin password between 12 and 128 characters.");
+      if (password.length < 6 || password.length > 8) return fail("Use an admin password between 6 and 8 characters.");
       const salt = crypto.getRandomValues(new Uint8Array(16));
       const hash = await passwordHash(password, salt);
       const id = randomId();

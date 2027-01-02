@@ -161,6 +161,7 @@ export default function Layout({
             <div className="footer-col">
               <h4>Connect</h4>
               <div className="footer-connect">
+                <a href={buildHref('/admin')} className="footer-pill">Studio Admin</a>
                 <a
                   href={generalWaUrl}
                   target="_blank"

@@ -63,7 +63,7 @@ export default function AdminPage() {
     setRecords([]); setMode('login');
   }
   function field(key, label, type) {
-    return <label style={{ display: 'grid', gap: 7, color: '#554945', fontSize: 14, fontWeight: 600 }}>{label}<input required type={type || 'text'} value={form[key]} onChange={e => setForm(p => ({ ...p, [key]: e.target.value }))} style={inputStyle} /></label>;
+    return <label style={{ display: 'grid', gap: 7, color: '#554945', fontSize: 14, fontWeight: 600 }}>{label}<input required type={type || 'text'} minLength={key === 'password' && mode === 'setup' ? 6 : undefined} maxLength={key === 'password' && mode === 'setup' ? 8 : undefined} value={form[key]} onChange={e => setForm(p => ({ ...p, [key]: e.target.value }))} style={inputStyle} /></label>;
   }
   if (mode === 'loading') return <div style={{ maxWidth: 1100, margin: '60px auto', padding: 24 }}>Loading admin panel…</div>;
   if (['setup', 'login', 'not-configured', 'error'].includes(mode)) return (
@@ -73,7 +73,7 @@ export default function AdminPage() {
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}><ShieldCheck size={28} color="#622e39"/><div><h1 style={{ margin: 0, fontSize: 25 }}>Studio Admin</h1><p style={{ margin: '4px 0 0', color: '#7b6b65', fontSize: 13 }}>{mode === 'setup' ? 'Create the first administrator account' : 'Sign in to manage customer requests'}</p></div></div>
         {mode === 'setup' && field('setupKey', 'One-time setup key', 'password')}
         {field('email', 'Admin email', 'email')}
-        {field('password', 'Password (minimum 12 characters)', 'password')}
+        {field('password', mode === 'setup' ? 'Password (6–8 characters)' : 'Password', 'password')}
         {mode === 'not-configured' && <p style={{ color: '#79520e', background: '#fff5dc', padding: 13, borderRadius: 8 }}>Add ADMIN_SETUP_KEY and SESSION_SECRET as encrypted secrets in Cloudflare Pages, then reload this page.</p>}
         {mode === 'error' && <p>Could not connect to the admin API. Try again after deployment.</p>}
         {error && <p role="alert" style={{ color: '#a12d2d', margin: 0 }}>{error}</p>}

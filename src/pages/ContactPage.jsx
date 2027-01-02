@@ -133,10 +133,7 @@ export default function ContactPage({ params }) {
                 <p className="body-md">
                   Thank you, <strong>{submitted.name}</strong>. Your{' '}
                   <strong>{submitted.eventType}</strong> request for{' '}
-                  <strong className="mono">{submitted.eventDate}</strong> is
-                  formatted and ready. Because this storefront runs without a
-                  backend server, tap below to send your details directly on
-                  WhatsApp.
+                  <strong className="mono">{submitted.eventDate}</strong> has been saved as a request. The studio will contact you to confirm availability. You can also share the reference on WhatsApp.
                 </p>
                 <p className="body-md"><strong>Booking reference: <span className="mono">{submitted.reference}</span></strong></p>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', marginTop: '6px' }}>
