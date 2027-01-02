@@ -848,7 +848,10 @@ export function applySiteContent(content = {}) {
     if (saved && typeof saved === 'object') {
       if (typeof saved.name === 'string') item.name = saved.name.slice(0, 140);
       if (Number.isFinite(Number(saved.price))) item.price = Math.max(0, Math.min(10000000, Math.round(Number(saved.price))));
-      if (typeof saved.image === 'string') item.image = saved.image;
+      if (typeof saved.image === 'string') {
+        item.image = saved.image;
+        if (Array.isArray(item.gallery) && item.gallery.length) item.gallery = [saved.image, ...item.gallery.slice(1)];
+      }
       if (typeof saved.shortDesc === 'string') item.shortDesc = saved.shortDesc.slice(0, 700);
       if (typeof saved.fullDesc === 'string') item.fullDesc = saved.fullDesc.slice(0, 3000);
       if (typeof saved.tag === 'string') item.tag = saved.tag.slice(0, 40);
