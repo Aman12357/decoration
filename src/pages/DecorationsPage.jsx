@@ -112,16 +112,27 @@ export default function DecorationsPage({
     setCategory(selected && DECORATION_CATEGORIES.includes(selected) ? selected : 'All');
   }, [params]);
 
-  useEffect(() => {
-    if (category === 'All') return;
-    const timer = window.setTimeout(() => {
+  const scrollToProducts = () => {
+    window.setTimeout(() => {
       document.getElementById('marketplace-products-heading')?.scrollIntoView({
         behavior: 'smooth',
         block: 'start',
       });
-    }, 180);
-    return () => window.clearTimeout(timer);
-  }, [category]);
+    }, 120);
+  };
+
+  const selectCategory = (nextCategory) => {
+    setCategory(nextCategory);
+    navigate('/decorations', nextCategory === 'All' ? undefined : { category: nextCategory }, { preserveScroll: true });
+    scrollToProducts();
+  };
+
+  useEffect(() => {
+    const selected = params?.get?.('category');
+    const nextCategory = selected && DECORATION_CATEGORIES.includes(selected) ? selected : 'All';
+    setCategory(nextCategory);
+    if (nextCategory !== 'All') scrollToProducts();
+  }, [params]);
 
   const filtered = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -219,7 +230,7 @@ export default function DecorationsPage({
               type="button"
               className="occasion-view-all"
               onClick={() => {
-                setCategory('All');
+                selectCategory('All');
                 window.setTimeout(() => {
                   document.getElementById('marketplace-products-heading')?.scrollIntoView({
                     behavior: 'smooth',
@@ -301,7 +312,7 @@ export default function DecorationsPage({
                   type="button"
                   role="listitem"
                   className={`explore-circle-card${isSelected ? ' active' : ''}`}
-                  onClick={() => navigate('/decorations', { category: item.category })}
+                  onClick={() => selectCategory(item.category)}
                   aria-pressed={isSelected}
                 >
                   <span className="explore-circle-img">
@@ -356,7 +367,7 @@ export default function DecorationsPage({
                 type="button"
                 onClick={() => {
                   setBudgetOnly(false);
-                  setCategory('All');
+                  selectCategory('All');
                   setSearch('');
                 }}
               >
@@ -380,7 +391,7 @@ export default function DecorationsPage({
               key={item}
               type="button"
               className={category === item ? 'active' : ''}
-              onClick={() => setCategory(item)}
+              onClick={() => selectCategory(item)}
             >
               {item}
             </button>
@@ -408,7 +419,7 @@ export default function DecorationsPage({
               type="button"
               onClick={() => {
                 setSearch('');
-                setCategory('All');
+                selectCategory('All');
                 setBudgetOnly(false);
               }}
             >
