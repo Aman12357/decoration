@@ -47,6 +47,8 @@ export default function Layout({
   onClearSaved,
   city = 'Kanpur',
   onSelectCity = () => {},
+  cityModalOpen: controlledCityOpen,
+  onSetCityModalOpen,
   searchQuery = '',
   onSearchChange = () => {},
   onSearchSubmit = () => {},
@@ -55,7 +57,10 @@ export default function Layout({
   const [mobileOpen, setMobileOpen] = useState(false);
   const [bagOpen, setBagOpen] = useState(false);
   const [bagMode, setBagMode] = useState('saved');
-  const [cityModalOpen, setCityModalOpen] = useState(false);
+  const [localCityOpen, setLocalCityOpen] = useState(false);
+  const cityModalOpen =
+    controlledCityOpen !== undefined ? controlledCityOpen : localCityOpen;
+  const setCityModalOpen = onSetCityModalOpen || setLocalCityOpen;
   const [customCity, setCustomCity] = useState('');
   const [hintIndex, setHintIndex] = useState(0);
 

@@ -36,6 +36,7 @@ export default function App() {
   const { pathname, params, navigate } = useRouter();
   const [savedIds, setSavedIds] = useState(readSaved);
   const [city, setCity] = useState(readCity);
+  const [cityModalOpen, setCityModalOpen] = useState(false);
   const [headerSearch, setHeaderSearch] = useState(() => params.get('q') || '');
   const [, setContentVersion] = useState(0);
 
@@ -73,6 +74,10 @@ export default function App() {
     const q = params.get('q');
     if (q !== null) setHeaderSearch(q);
   }, [params]);
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
 
   useEffect(() => {
     const titles = {
@@ -149,6 +154,8 @@ export default function App() {
           slug={slug}
           savedIds={savedIds}
           onToggleSave={toggleSave}
+          city={city}
+          onOpenCityModal={() => setCityModalOpen(true)}
         />
       );
     }
@@ -171,6 +178,8 @@ export default function App() {
       onClearSaved={clearSaved}
       city={city}
       onSelectCity={setCity}
+      cityModalOpen={cityModalOpen}
+      onSetCityModalOpen={setCityModalOpen}
       searchQuery={headerSearch}
       onSearchChange={setHeaderSearch}
       onSearchSubmit={handleHeaderSearchSubmit}

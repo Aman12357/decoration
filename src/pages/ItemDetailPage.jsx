@@ -1,10 +1,20 @@
 import React, { useEffect, useState } from 'react';
 import {
-  ArrowLeft,
   ArrowRight,
   Check,
+  ChevronLeft,
+  ChevronRight,
+  Clock3,
   Heart,
+  MapPin,
+  Maximize2,
   MessageCircle,
+  Package,
+  Share2,
+  ShieldCheck,
+  Sparkles,
+  Tag,
+  X,
 } from 'lucide-react';
 import {
   CAKES,
@@ -15,23 +25,41 @@ import {
   formatPrice,
 } from '../data/siteData.js';
 import { buildHref } from '../lib/router.js';
-import Breadcrumb from '../components/Breadcrumb.jsx';
 import ProductCard from '../components/ProductCard.jsx';
-import CtaBanner from '../components/CtaBanner.jsx';
 
-export default function ItemDetailPage({ kind, slug, savedIds, onToggleSave }) {
+export default function ItemDetailPage({
+  kind,
+  slug,
+  savedIds,
+  onToggleSave,
+  city = 'Kanpur',
+  onOpenCityModal = () => {},
+}) {
   const item = findCatalogItem(kind, slug);
   const [activeImageIdx, setActiveImageIdx] = useState(0);
   const [weightIdx, setWeightIdx] = useState(0);
   const [eggless, setEggless] = useState(false);
   const [inscription, setInscription] = useState('');
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     setActiveImageIdx(0);
     setWeightIdx(item?.defaultWeightIndex ?? 0);
     setEggless(false);
     setInscription('');
+    setLightboxOpen(false);
+    setCopied(false);
   }, [kind, slug, item?.defaultWeightIndex]);
+
+  useEffect(() => {
+    if (!lightboxOpen) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setLightboxOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [lightboxOpen]);
 
   if (!item) {
     return (
@@ -48,9 +76,12 @@ export default function ItemDetailPage({ kind, slug, savedIds, onToggleSave }) {
   }
 
   const isCake = item.kind === 'cake';
-  const gallery = item.gallery && item.gallery.length ? item.gallery : [item.image];
+  const gallery =
+    item.gallery && item.gallery.length ? item.gallery : [item.image];
   const isSaved = savedIds.includes(item.id);
-  const selectedWeight = isCake ? item.weights[weightIdx] || item.weights[0] : null;
+  const selectedWeight = isCake
+    ? item.weights[weightIdx] || item.weights[0]
+    : null;
   const displayPrice = isCake ? selectedWeight.price : item.price;
 
   const pairing = isCake
@@ -59,11 +90,42 @@ export default function ItemDetailPage({ kind, slug, savedIds, onToggleSave }) {
 
   const related = (isCake ? CAKES : DECORATION_PACKAGES)
     .filter((entry) => entry.id !== item.id)
-    .slice(0, 3);
+    .slice(0, 4);
+
+  const stepImage = (delta) => {
+    if (gallery.length < 2) return;
+    setActiveImageIdx(
+      (prev) => (prev + delta + gallery.length) % gallery.length
+    );
+  };
+
+  const handleShare = async () => {
+    const shareUrl = window.location.href;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: item.name, url: shareUrl });
+        return;
+      } catch {
+        // user cancelled share
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // ignore clipboard errors
+    }
+  };
+
+  const scrollToSection = (id) => {
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
+  };
 
   const waMessage = isCake
     ? [
-        `Hi ${SITE_CONFIG.brandName}, I would like to order "${item.name}" (${item.sku}).`,
+        `Hi ${SITE_CONFIG.brandName}, I would like to order "${item.name}" (${item.sku}) in ${city}.`,
         `Size: ${selectedWeight.label} (${formatPrice(displayPrice)})`,
         `Sponge preference: ${eggless ? 'Eggless' : 'Classic'}`,
         inscription.trim() ? `Inscription note: "${inscription.trim()}"` : null,
@@ -71,44 +133,44 @@ export default function ItemDetailPage({ kind, slug, savedIds, onToggleSave }) {
       ]
         .filter(Boolean)
         .join('\n')
-    : `Hi ${SITE_CONFIG.brandName}, I would like to enquire about the "${item.name}" decoration package (${item.sku}, ${formatPrice(displayPrice)}). Please share availability for my celebration date.`;
+    : `Hi ${SITE_CONFIG.brandName}, I would like to book the "${item.name}" decoration package (${item.sku}, ${formatPrice(displayPrice)}) in ${city}. Please share date availability.`;
 
   const parentLabel = isCake ? 'Cakes' : 'Decorations';
   const parentPath = isCake ? '/cakes' : '/decorations';
+  const bookHref = buildHref('/contact', {
+    subject: isCake
+      ? `${item.name} (${item.sku}) - ${selectedWeight.label}${eggless ? ' · Eggless' : ''}`
+      : `${item.name} (${item.sku}) · ${city}`,
+    type: isCake ? 'Custom Cake Order' : item.category,
+  });
 
   return (
-    <>
-      <div className="container">
-        <Breadcrumb
-          items={[
-            { label: 'Home', to: '/' },
-            { label: parentLabel, to: parentPath },
-            { label: item.name },
-          ]}
-        />
+    <div className="pdp-page">
+      <div className="pdp-container">
+        <nav className="pdp-breadcrumb" aria-label="Breadcrumb">
+          <a href={buildHref('/')}>Home</a>
+          <ChevronRight size={13} aria-hidden="true" />
+          <a href={buildHref(parentPath)}>{parentLabel}</a>
+          <ChevronRight size={13} aria-hidden="true" />
+          <span>{item.name}</span>
+        </nav>
 
-        <div style={{ marginTop: '14px' }}>
-          <a href={buildHref(parentPath)} className="section-link">
-            <ArrowLeft size={14} aria-hidden="true" />
-            Back to {parentLabel}
-          </a>
-        </div>
-
-        <section className="detail-grid">
-          <div className="detail-gallery">
-            <div className="detail-main-img">
-              <img src={gallery[activeImageIdx]} alt={item.name} />
-            </div>
-
+        <section className="pdp-grid">
+          {/* Left: Vertical Thumbnail Rail + Main Gallery */}
+          <div className="pdp-gallery-wrap">
             {gallery.length > 1 && (
-              <div className="detail-thumbs" role="group" aria-label="Product gallery">
+              <div
+                className="pdp-thumb-rail"
+                role="group"
+                aria-label="Design gallery thumbnails"
+              >
                 {gallery.map((src, idx) => (
                   <button
                     key={`${src}-${idx}`}
                     type="button"
-                    className={`detail-thumb-btn${activeImageIdx === idx ? ' active' : ''}`}
+                    className={`pdp-thumb-btn${activeImageIdx === idx ? ' active' : ''}`}
                     onClick={() => setActiveImageIdx(idx)}
-                    aria-label={`View image ${idx + 1}`}
+                    aria-label={`View photo ${idx + 1}`}
                     aria-pressed={activeImageIdx === idx}
                   >
                     <img src={src} alt={`${item.name} view ${idx + 1}`} />
@@ -116,27 +178,205 @@ export default function ItemDetailPage({ kind, slug, savedIds, onToggleSave }) {
                 ))}
               </div>
             )}
+
+            <div className="pdp-main-frame">
+              <img
+                src={gallery[activeImageIdx]}
+                alt={item.name}
+                className="pdp-main-img"
+              />
+
+              <div className="pdp-top-actions">
+                <button
+                  type="button"
+                  className="pdp-circle-btn"
+                  onClick={handleShare}
+                  aria-label="Share this design"
+                  title={copied ? 'Link copied' : 'Share'}
+                >
+                  {copied ? <Check size={17} /> : <Share2 size={17} />}
+                </button>
+                <button
+                  type="button"
+                  className={`pdp-circle-btn${isSaved ? ' saved' : ''}`}
+                  onClick={() => onToggleSave(item.id)}
+                  aria-pressed={isSaved}
+                  aria-label={isSaved ? 'Remove from saved' : 'Save design'}
+                >
+                  <Heart
+                    size={17}
+                    fill={isSaved ? '#b91c52' : 'none'}
+                    color={isSaved ? '#b91c52' : 'currentColor'}
+                  />
+                </button>
+              </div>
+
+              {gallery.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    className="pdp-arrow-btn prev"
+                    onClick={() => stepImage(-1)}
+                    aria-label="Previous photo"
+                  >
+                    <ChevronLeft size={19} />
+                  </button>
+                  <button
+                    type="button"
+                    className="pdp-arrow-btn next"
+                    onClick={() => stepImage(1)}
+                    aria-label="Next photo"
+                  >
+                    <ChevronRight size={19} />
+                  </button>
+                </>
+              )}
+
+              <button
+                type="button"
+                className="pdp-counter-pill"
+                onClick={() => setLightboxOpen(true)}
+                aria-label="Expand photo fullscreen"
+              >
+                <Maximize2 size={13} aria-hidden="true" />
+                <span>
+                  {activeImageIdx + 1}/{gallery.length}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                className="pdp-similar-pill"
+                onClick={() => scrollToSection('similar-designs')}
+              >
+                <Sparkles size={13} aria-hidden="true" />
+                Similar
+              </button>
+            </div>
           </div>
 
-          <div className="detail-info">
-            <div className="detail-meta-row">
-              <span className="eyebrow">{item.badgeLabel || item.category}</span>
-              <span className="sku-badge">{item.sku}</span>
+          {/* Right: Purchase & Booking Panel */}
+          <div className="pdp-info-col">
+            <h1 className="pdp-title">{item.name}</h1>
+
+            <div className="pdp-meta-sub">
+              <span>{item.badgeLabel || item.category}</span>
+              <span aria-hidden="true">·</span>
+              <span className="mono">{item.sku}</span>
             </div>
 
-            <h1 className="display-md">{item.name}</h1>
+            <div className="pdp-price-block">
+              <div className="pdp-price-row">
+                <strong className="pdp-price">{formatPrice(displayPrice)}</strong>
+                {item.compareAtPrice && item.compareAtPrice > displayPrice && (
+                  <>
+                    <del className="pdp-old-price">
+                      {formatPrice(item.compareAtPrice)}
+                    </del>
+                    <span className="pdp-discount-badge">
+                      {Math.round(
+                        ((item.compareAtPrice - displayPrice) /
+                          item.compareAtPrice) *
+                          100
+                      )}
+                      % OFF
+                    </span>
+                  </>
+                )}
+              </div>
+              <p className="pdp-price-caption">
+                {isCake
+                  ? selectedWeight.label
+                  : 'Starting estimate · Setup and delivery details confirmed on booking'}
+              </p>
+            </div>
 
-            <div className="detail-price">
-              {formatPrice(displayPrice)}
-              <span className="detail-price-note">
-                {isCake ? selectedWeight.label : 'Complete on-site setup'}
+            {/* Honest combo/pairing ticket matching reference coupon card style */}
+            <div className="pdp-offer-ticket">
+              <div className="pdp-offer-main">
+                <span className="pdp-offer-icon" aria-hidden="true">
+                  <Tag size={15} />
+                </span>
+                <div>
+                  <strong>
+                    {isCake
+                      ? 'Pair with a matching balloon setup'
+                      : 'Custom colours & matching cake available'}
+                  </strong>
+                  <span>
+                    {isCake
+                      ? 'Tinted buttercream matched to your event backdrop'
+                      : 'Ask our stylist to bundle decor and cake in one slot'}
+                  </span>
+                </div>
+              </div>
+              {pairing ? (
+                <a
+                  href={buildHref(`/item/${pairing.kind}/${pairing.slug}`)}
+                  className="pdp-offer-action"
+                >
+                  View pairing
+                </a>
+              ) : (
+                <a
+                  href={buildWhatsAppUrl(waMessage)}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="pdp-offer-action"
+                >
+                  Ask offer
+                </a>
+              )}
+            </div>
+
+            {/* Service timing row */}
+            <div className="pdp-service-row">
+              <div className="pdp-service-item">
+                <Clock3 size={18} className="pdp-service-icon" aria-hidden="true" />
+                <div>
+                  <small>{isCake ? 'Lead time' : 'Setup time'}</small>
+                  <strong>{isCake ? item.leadTime : item.setupTime}</strong>
+                </div>
+              </div>
+
+              <a href={bookHref} className="pdp-service-item pdp-service-link">
+                <ShieldCheck
+                  size={18}
+                  className="pdp-service-icon"
+                  aria-hidden="true"
+                />
+                <div>
+                  <small>
+                    How to book <ChevronRight size={12} aria-hidden="true" />
+                  </small>
+                  <strong>Choose date in form</strong>
+                </div>
+              </a>
+            </div>
+
+            {/* City selection card */}
+            <button
+              type="button"
+              className="pdp-city-card"
+              onClick={onOpenCityModal}
+            >
+              <span className="pdp-city-badge" aria-hidden="true">
+                <MapPin size={18} />
               </span>
-            </div>
+              <div className="pdp-city-text">
+                <strong>
+                  {city ? `Decorating in ${city}` : 'Choose your city'}
+                </strong>
+                <span>Check availability and local pricing</span>
+              </div>
+              <span className="pdp-city-select">
+                Select <ChevronRight size={14} aria-hidden="true" />
+              </span>
+            </button>
 
-            <p className="body-lg">{item.fullDesc}</p>
-
-            {isCake ? (
-              <div className="detail-specs-card">
+            {/* Cake customization controls */}
+            {isCake && (
+              <div className="pdp-cake-options">
                 <div className="option-group">
                   <span className="option-label">Choose Cake Weight &amp; Tier</span>
                   <div className="filter-chips" style={{ marginBottom: 0 }}>
@@ -178,51 +418,56 @@ export default function ItemDetailPage({ kind, slug, savedIds, onToggleSave }) {
                     placeholder="e.g., Happy Birthday Riya"
                   />
                 </div>
+              </div>
+            )}
 
-                <div className="spec-row" style={{ paddingTop: '6px' }}>
+            {/* Primary CTA row */}
+            <div className="pdp-cta-row">
+              <a
+                href={buildWhatsAppUrl(waMessage)}
+                target="_blank"
+                rel="noreferrer"
+                className="pdp-chat-btn"
+              >
+                <MessageCircle size={17} aria-hidden="true" />
+                Chat
+              </a>
+
+              <a href={bookHref} className="pdp-book-btn">
+                Book now <ArrowRight size={17} aria-hidden="true" />
+              </a>
+            </div>
+
+            {/* Inclusions section */}
+            <div className="pdp-inclusions">
+              <div className="pdp-inclusions-head">
+                <Package size={18} className="pdp-berry-icon" aria-hidden="true" />
+                <h2>{isCake ? 'Cake Details' : 'Inclusions'}</h2>
+              </div>
+
+              <p className="pdp-desc">{item.fullDesc}</p>
+
+              {isCake ? (
+                <div className="pdp-specs-grid">
                   <div className="spec-item">
                     <strong>Flavour Notes</strong>
                     <span>{item.flavourProfile}</span>
-                  </div>
-                  <div className="spec-item">
-                    <strong>Lead Time</strong>
-                    <span>{item.leadTime}</span>
                   </div>
                   <div className="spec-item">
                     <strong>Finish</strong>
                     <span>{item.finish}</span>
                   </div>
                   <div className="spec-item">
+                    <strong>Storage</strong>
+                    <span>{item.storage}</span>
+                  </div>
+                  <div className="spec-item">
                     <strong>Allergens</strong>
                     <span>{item.allergens}</span>
                   </div>
                 </div>
-              </div>
-            ) : (
-              <div className="detail-specs-card">
-                <div className="spec-row">
-                  <div className="spec-item">
-                    <strong>Palette</strong>
-                    <span>{item.palette}</span>
-                  </div>
-                  <div className="spec-item">
-                    <strong>Dimensions</strong>
-                    <span>{item.dimensions}</span>
-                  </div>
-                  <div className="spec-item">
-                    <strong>Setup Window</strong>
-                    <span>{item.setupTime}</span>
-                  </div>
-                  <div className="spec-item">
-                    <strong>Best Suited For</strong>
-                    <span>{item.suitability}</span>
-                  </div>
-                </div>
-
-                <div>
-                  <span className="option-label" style={{ display: 'block', marginBottom: '10px' }}>
-                    What&rsquo;s Included
-                  </span>
+              ) : (
+                <>
                   <ul className="inclusion-list">
                     {item.inclusions.map((inc) => (
                       <li key={inc}>
@@ -231,76 +476,33 @@ export default function ItemDetailPage({ kind, slug, savedIds, onToggleSave }) {
                       </li>
                     ))}
                   </ul>
-                </div>
-              </div>
-            )}
-
-            <div className="detail-actions">
-              <a
-                href={buildWhatsAppUrl(waMessage)}
-                target="_blank"
-                rel="noreferrer"
-                className="btn btn-whatsapp"
-              >
-                <MessageCircle size={16} aria-hidden="true" />
-                {isCake ? 'Order on WhatsApp' : 'Enquire on WhatsApp'}
-              </a>
-
-              <a
-                href={buildHref('/contact', {
-                  subject: `${item.name} (${item.sku})`,
-                  type: isCake ? 'Custom Cake Order' : item.category,
-                })}
-                className="btn btn-outline"
-              >
-                Custom Request
-              </a>
-
-              <button
-                type="button"
-                className="btn btn-outline"
-                onClick={() => onToggleSave(item.id)}
-                aria-pressed={isSaved}
-                aria-label={isSaved ? 'Remove from shortlist' : 'Save to shortlist'}
-              >
-                <Heart
-                  size={15}
-                  fill={isSaved ? 'var(--primary)' : 'none'}
-                  color={isSaved ? 'var(--primary)' : 'currentColor'}
-                />
-                {isSaved ? 'Saved' : 'Save'}
-              </button>
+                  <div className="pdp-specs-grid">
+                    <div className="spec-item">
+                      <strong>Colour Palette</strong>
+                      <span>{item.palette}</span>
+                    </div>
+                    <div className="spec-item">
+                      <strong>Dimensions</strong>
+                      <span>{item.dimensions}</span>
+                    </div>
+                    <div className="spec-item">
+                      <strong>Best Suited For</strong>
+                      <span>{item.suitability}</span>
+                    </div>
+                  </div>
+                </>
+              )}
             </div>
-
-            {pairing && (
-              <a
-                href={buildHref(`/item/${pairing.kind}/${pairing.slug}`)}
-                className="pairing-card"
-              >
-                <img src={pairing.image} alt={pairing.name} />
-                <div style={{ flex: 1 }}>
-                  <span className="eyebrow" style={{ fontSize: '10px' }}>
-                    {isCake ? 'Pair With Decoration' : 'Pair With Cake'}
-                  </span>
-                  <strong>{pairing.name}</strong>
-                  <span>
-                    {formatPrice(pairing.price)} · Coordinated colour palette
-                  </span>
-                </div>
-                <ArrowRight size={16} color="var(--primary)" aria-hidden="true" />
-              </a>
-            )}
           </div>
         </section>
-      </div>
 
-      <section className="section section-tinted">
-        <div className="container">
+        {/* Similar Designs */}
+        <section id="similar-designs" className="pdp-similar-section">
           <div className="section-header">
             <div className="section-header-copy">
               <span className="eyebrow">You May Also Like</span>
               <h2 className="headline-lg">
-                {isCake ? 'More Celebration Cakes' : 'More Decoration Packages'}
+                {isCake ? 'Similar Celebration Cakes' : 'Similar Designs'}
               </h2>
             </div>
             <a href={buildHref(parentPath)} className="section-link">
@@ -308,7 +510,7 @@ export default function ItemDetailPage({ kind, slug, savedIds, onToggleSave }) {
             </a>
           </div>
 
-          <div className="grid-3">
+          <div className="grid-4 marketplace-product-grid">
             {related.map((entry) => (
               <ProductCard
                 key={entry.id}
@@ -318,10 +520,63 @@ export default function ItemDetailPage({ kind, slug, savedIds, onToggleSave }) {
               />
             ))}
           </div>
-        </div>
-      </section>
+        </section>
+      </div>
 
-      <CtaBanner />
-    </>
+      {lightboxOpen && (
+        <div
+          className="lightbox-backdrop"
+          onClick={() => setLightboxOpen(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-label={item.name}
+        >
+          <div className="lightbox-dialog" onClick={(e) => e.stopPropagation()}>
+            <button
+              type="button"
+              className="lightbox-close"
+              onClick={() => setLightboxOpen(false)}
+              aria-label="Close fullscreen image"
+            >
+              <X size={18} />
+            </button>
+
+            <div className="lightbox-image-wrap">
+              <img src={gallery[activeImageIdx]} alt={item.name} />
+              {gallery.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    className="lightbox-nav prev"
+                    onClick={() => stepImage(-1)}
+                    aria-label="Previous photo"
+                  >
+                    <ChevronLeft size={20} />
+                  </button>
+                  <button
+                    type="button"
+                    className="lightbox-nav next"
+                    onClick={() => stepImage(1)}
+                    aria-label="Next photo"
+                  >
+                    <ChevronRight size={20} />
+                  </button>
+                </>
+              )}
+            </div>
+
+            <div className="lightbox-footer">
+              <div>
+                <span className="eyebrow">{item.badgeLabel || item.category}</span>
+                <h3>{item.name}</h3>
+              </div>
+              <span className="mono">
+                {activeImageIdx + 1} / {gallery.length}
+              </span>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
   );
 }
