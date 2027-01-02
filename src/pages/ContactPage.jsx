@@ -37,6 +37,8 @@ export default function ContactPage({ params }) {
   });
   const [errors, setErrors] = useState({});
   const [submitted, setSubmitted] = useState(null);
+  const [saving, setSaving] = useState(false);
+  const [apiError, setApiError] = useState('');
   const [openFaq, setOpenFaq] = useState(0);
 
   useEffect(() => {
@@ -71,30 +73,26 @@ export default function ContactPage({ params }) {
     return Object.keys(next).length === 0;
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!validate()) return;
-
-    const summaryText = [
-      `Hi ${SITE_CONFIG.brandName}, I have a celebration enquiry:`,
-      `Name: ${form.name.trim()}`,
-      `Phone: ${form.phone.trim()}`,
-      form.email.trim() ? `Email: ${form.email.trim()}` : null,
-      `Occasion: ${form.eventType}`,
-      `Date: ${form.eventDate}`,
-      form.venue.trim() ? `Venue / Area: ${form.venue.trim()}` : null,
-      form.palette.trim() ? `Palette / Flavour: ${form.palette.trim()}` : null,
-      form.message.trim() ? `Notes: ${form.message.trim()}` : null,
-    ]
-      .filter(Boolean)
-      .join('\n');
-
-    setSubmitted({
-      name: form.name.trim(),
-      eventType: form.eventType,
-      eventDate: form.eventDate,
-      waUrl: buildWhatsAppUrl(summaryText),
-    });
+    if (!validate() || saving) return;
+    setSaving(true);
+    setApiError('');
+    const summaryText = ['Occasion: ' + form.eventType, 'Preferred palette / flavour: ' + form.palette.trim(), form.message.trim() ? 'Notes: ' + form.message.trim() : null].filter(Boolean).join('\n');
+    try {
+      const isCake = form.eventType === 'Custom Cake Order';
+      const response = await fetch(isCake ? '/api/orders' : '/api/bookings', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ name: form.name, phone: form.phone, email: form.email, eventDate: form.eventDate, address: form.venue, eventType: form.eventType, itemName: form.eventType, amount: 0, paymentMethod: 'cash', notes: summaryText }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'Could not save your request. Please try again.');
+      const waMessage = ['Hi ' + SITE_CONFIG.brandName + ', I have submitted a celebration request.', 'Reference: ' + result.reference, 'Name: ' + form.name.trim(), 'Phone: ' + form.phone.trim(), form.email.trim() ? 'Email: ' + form.email.trim() : null, 'Occasion: ' + form.eventType, 'Date: ' + form.eventDate, form.venue.trim() ? 'Venue / Area: ' + form.venue.trim() : null, form.palette.trim() ? 'Palette / Flavour: ' + form.palette.trim() : null, form.message.trim() ? 'Notes: ' + form.message.trim() : null].filter(Boolean).join('\n');
+      setSubmitted({ name: form.name.trim(), eventType: form.eventType, eventDate: form.eventDate, reference: result.reference, waUrl: buildWhatsAppUrl(waMessage) });
+    } catch (error) {
+      setApiError(error.message || 'Could not save your request.');
+    } finally { setSaving(false); }
   };
 
   return (
@@ -140,6 +138,7 @@ export default function ContactPage({ params }) {
                   backend server, tap below to send your details directly on
                   WhatsApp.
                 </p>
+                <p className="body-md"><strong>Booking reference: <span className="mono">{submitted.reference}</span></strong></p>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', marginTop: '6px' }}>
                   <a
                     href={submitted.waUrl}
@@ -256,13 +255,14 @@ export default function ContactPage({ params }) {
                     placeholder="Share wall size, guest count, eggless requirement, or setup timing preferences..."
                   />
                   <span className="field-helper">
-                    Submitting prepares a formatted WhatsApp message — no account or payment required.
+                    Your request is securely saved. No customer account or online payment is required.
                   </span>
                 </div>
 
+                {apiError && <div className="field-error" role="alert">{apiError}</div>}
                 <div className="field full" style={{ marginTop: '4px' }}>
-                  <button type="submit" className="btn btn-primary" style={{ width: '100%' }}>
-                    Prepare Enquiry
+                  <button type="submit" disabled={saving} className="btn btn-primary" style={{ width: '100%' }}>
+                    {saving ? 'Saving Request…' : 'Submit Booking Request'}
                   </button>
                 </div>
               </form>
