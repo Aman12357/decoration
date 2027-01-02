@@ -19,17 +19,6 @@ import { buildHref } from '../lib/router.js';
 import ProductCard from '../components/ProductCard.jsx';
 import ShopByTheme from '../components/ShopByTheme.jsx';
 
-const STYLE_FILTERS = [
-  'All styles',
-  'Arch',
-  'Simple',
-  'U Shape',
-  'Ring',
-  'Flex',
-  'Sequence',
-  'Cabana',
-];
-
 const EXPLORE_CIRCLES = [
   {
     label: 'Canopy Decorations',
@@ -72,7 +61,6 @@ export default function DecorationsPage({
   onSearchChange,
 }) {
   const [category, setCategory] = useState('All');
-  const [style, setStyle] = useState('All styles');
   const [localSearch, setLocalSearch] = useState('');
   const search = externalSearch !== undefined ? externalSearch : localSearch;
   const setSearch = (val) => {
@@ -105,30 +93,14 @@ export default function DecorationsPage({
         `${item.name} ${item.category} ${item.shortDesc} ${item.palette}`
           .toLowerCase()
           .includes(query);
-      const searchable =
-        `${item.name} ${item.shortDesc} ${item.category}`.toLowerCase();
-      const styleTerms = {
-        Arch: /arch/,
-        Simple: /simple|basic|minimal/,
-        'U Shape': /u.?shape/,
-        Ring: /ring/,
-        Flex: /flex/,
-        Sequence: /sequence|sequin/,
-        Cabana: /cabana/,
-      };
-      const matchesStyle =
-        style === 'All styles' ||
-        (styleTerms[style]
-          ? styleTerms[style].test(searchable)
-          : searchable.includes(style.toLowerCase()));
       const matchesBudget = !budgetOnly || item.price <= 3000;
-      return matchesCategory && matchesSearch && matchesBudget && matchesStyle;
+      return matchesCategory && matchesSearch && matchesBudget;
     });
     if (sort === 'low') list.sort((a, b) => a.price - b.price);
     if (sort === 'high') list.sort((a, b) => b.price - a.price);
     if (sort === 'name') list.sort((a, b) => a.name.localeCompare(b.name));
     return list;
-  }, [category, search, sort, budgetOnly, style]);
+  }, [category, search, sort, budgetOnly]);
 
   const lowestPrice = Math.min(...DECORATION_PACKAGES.map((item) => item.price));
 
@@ -222,25 +194,6 @@ export default function DecorationsPage({
       </section>
 
       <section className="marketplace-catalog">
-        <div className="marketplace-section-title">
-          <div>
-            <span className="marketplace-eyebrow">Find your celebration style</span>
-            <h2>Shop by Style</h2>
-          </div>
-        </div>
-        <div className="style-filter-row">
-          {STYLE_FILTERS.map((item) => (
-            <button
-              key={item}
-              type="button"
-              className={style === item ? 'active' : ''}
-              onClick={() => setStyle(item)}
-            >
-              {item}
-            </button>
-          ))}
-        </div>
-
         <ShopByTheme lowestPriceLabel={formatPrice(lowestPrice)} />
 
         <div className="marketplace-products-heading">
@@ -282,7 +235,6 @@ export default function DecorationsPage({
                 onClick={() => {
                   setBudgetOnly(false);
                   setCategory('All');
-                  setStyle('All styles');
                   setSearch('');
                 }}
               >
