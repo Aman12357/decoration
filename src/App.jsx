@@ -130,6 +130,7 @@ export default function App() {
           city={city}
           externalSearch={headerSearch}
           onSearchChange={setHeaderSearch}
+          onOpenCityModal={() => setCityModalOpen(true)}
         />
       );
     }
