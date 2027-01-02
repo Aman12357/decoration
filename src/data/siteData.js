@@ -33,7 +33,7 @@ export function buildWhatsAppUrl(message) {
 
 export const NAV_ITEMS = [
   { label: 'Home', to: '/' },
-  { label: 'Decorations', to: '/decorations' },
+  { label: 'Balloon Decoration', to: '/decorations' },
   { label: 'Cakes', to: '/cakes' },
   { label: 'Gallery', to: '/gallery' },
   { label: 'About Us', to: '/about' },
