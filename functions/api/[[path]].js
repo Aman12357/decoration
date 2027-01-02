@@ -130,12 +130,12 @@ export async function onRequest(context) {
     if (path === "admin/content" && method === "PUT") {
       const admin = await requireAdmin(request, env);
       if (!admin) return fail("Please sign in.", 401);
-      const data = await bodyJson(request, 600000);
+      const data = await bodyJson(request, 550000);
       const key = clean(data.key, 120);
       if (!/^(product|gallery|theme|section):[a-z0-9_-]+$/.test(key)) return fail("Invalid content item.");
       if (!data.value || typeof data.value !== "object" || Array.isArray(data.value)) return fail("Invalid content data.");
       const value = JSON.stringify(data.value);
-      if (value.length > 520000) return fail("This image or content is too large. Please use a smaller image.");
+      if (value.length > 480000) return fail("This image or content is too large. Please use a smaller image.");
       await env.DB.prepare("INSERT INTO site_content(content_key,content_json,updated_at) VALUES(?,?,CURRENT_TIMESTAMP) ON CONFLICT(content_key) DO UPDATE SET content_json=excluded.content_json,updated_at=CURRENT_TIMESTAMP").bind(key, value).run();
       return json({ success: true, key });
     }
