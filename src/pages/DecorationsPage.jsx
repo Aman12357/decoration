@@ -180,9 +180,15 @@ export default function DecorationsPage({
                   type="button"
                   role="listitem"
                   className={`explore-circle-card${isSelected ? ' active' : ''}`}
-                  onClick={() =>
-                    setCategory(isSelected ? 'All' : item.category)
-                  }
+                  onClick={() => {
+                    setCategory(item.category);
+                    window.setTimeout(() => {
+                      document.getElementById('marketplace-products-heading')?.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start',
+                      });
+                    }, 80);
+                  }}
                   aria-pressed={isSelected}
                 >
                   <span className="explore-circle-img">
@@ -199,7 +205,7 @@ export default function DecorationsPage({
       <section className="marketplace-catalog">
         <ShopByTheme lowestPriceLabel={formatPrice(lowestPrice)} />
 
-        <div className="marketplace-products-heading">
+        <div className="marketplace-products-heading" id="marketplace-products-heading">
           <div>
             <span className="marketplace-eyebrow">Made for your moments</span>
             <h2>Balloon Decorations in {city}</h2>
