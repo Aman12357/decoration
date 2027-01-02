@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ChevronDown, ChevronUp, MessageCircle, X } from 'lucide-react';
-import { SITE_CONFIG, buildWhatsAppUrl } from '../data/siteData.js';
+import { SITE_CONFIG, buildWhatsAppUrl, getSiteContent } from '../data/siteData.js';
 import { buildHref } from '../lib/router.js';
 
 export const PARTY_THEMES = [
@@ -81,6 +81,20 @@ export const PARTY_THEMES = [
 export default function ShopByTheme({ lowestPriceLabel = '₹2,499' }) {
   const [selectedTheme, setSelectedTheme] = useState(null);
   const [expanded, setExpanded] = useState(false);
+
+  useEffect(() => {
+    const applyThemeImages = () => {
+      const content = getSiteContent();
+      PARTY_THEMES.forEach((theme) => {
+        const saved = content[`theme:${theme.id}`];
+        if (saved && typeof saved.image === 'string') theme.image = saved.image;
+      });
+      setSelectedTheme((current) => current ? { ...current, ...(content[`theme:${current.id}`] || {}) } : current);
+    };
+    applyThemeImages();
+    window.addEventListener('site-content-updated', applyThemeImages);
+    return () => window.removeEventListener('site-content-updated', applyThemeImages);
+  }, []);
 
   const scrollToHowToBook = () => {
     const el = document.getElementById('how-to-book');
