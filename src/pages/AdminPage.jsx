@@ -107,7 +107,7 @@ export default function AdminPage() {
     const columns = ['reference', 'request_type', 'customer_name', 'phone', 'email', 'item_name', 'event_date', 'event_time', 'address', 'notes', 'amount', 'payment_method', 'payment_status', 'status'];
     const safeCell = value => {
       let text = String(value ?? '');
-      if (/^[=+@\\-\\t\\r]/.test(text)) text = "'" + text;
+      if (['=', '+', '-', '@', '\\t', '\\r'].includes(text.charAt(0))) text = "'" + text;
       return '"' + text.replace(/"/g, '""') + '"';
     };
     const csv = [columns, ...visibleRecords.map(record => columns.map(key => record[key] ?? ''))]
@@ -120,7 +120,7 @@ export default function AdminPage() {
     document.body.appendChild(link);
     link.click();
     link.remove();
-    URL.revokeObjectURL(url);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
     setNotice('CSV export prepared for ' + visibleRecords.length + ' visible orders.');
   }
   async function logout() {
