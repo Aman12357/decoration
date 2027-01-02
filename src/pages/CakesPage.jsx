@@ -24,14 +24,14 @@ export default function CakesPage({ savedIds, onToggleSave }) {
     <>
       <div className="container">
         <header className="page-hero" style={{ paddingTop: '44px' }}>
-          <span className="eyebrow">Freshly Baked Celebration Cakes</span>
+          <span className="eyebrow">Celebration Cake Options</span>
           <div className="page-hero-search-row">
             <div className="page-hero-search-copy">
-              <h1 className="display-md">Customized Celebration Cakes</h1>
+              <h1 className="display-md">Explore Celebration Cakes</h1>
               <p className="body-lg">
-                Baked fresh to order with Swiss meringue buttercream, Belgian
-                couverture chocolate, and customizable flavours, weights, and
-                palettes.
+                Browse cake styles, flavour ideas, and available size options.
+                Share your preferred design and requirements with the studio
+                to confirm availability and the final quote.
               </p>
             </div>
 
@@ -51,6 +51,11 @@ export default function CakesPage({ savedIds, onToggleSave }) {
 
       <section className="section-tight" style={{ paddingBottom: '72px' }}>
         <div className="container">
+          <div className="note-callout" role="note" style={{ marginBottom: 20 }}>
+            Product images are illustrative design references, not a guarantee of
+            the finished cake. Prices and size options are indicative; confirm
+            ingredients, availability, customisation, and the final price before ordering.
+          </div>
           <div className="filter-chips" role="group" aria-label="Cake categories">
             {CAKE_CATEGORIES.map((cat) => (
               <button
