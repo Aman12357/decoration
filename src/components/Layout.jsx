@@ -1,10 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import {
+  ChevronDown,
   ChevronRight,
   Heart,
+  MapPin,
   Menu,
   MessageCircle,
+  Search,
+  ShoppingBag,
   Trash2,
+  User,
   X,
 } from 'lucide-react';
 import {
@@ -16,25 +21,61 @@ import {
 } from '../data/siteData.js';
 import { buildHref } from '../lib/router.js';
 
+const POPULAR_CITIES = [
+  'Kanpur',
+  'Lucknow',
+  'Delhi NCR',
+  'Noida',
+  'Ghaziabad',
+  'Agra',
+  'Jaipur',
+  'Prayagraj',
+  'Varanasi',
+];
+
+const SEARCH_HINTS = [
+  'Search for anniversary surprises',
+  'Search for birthday balloon arches',
+  'Search for baby shower setups',
+  'Search for custom cakes',
+];
+
 export default function Layout({
   pathname,
   savedIds,
   onToggleSave,
   onClearSaved,
+  city = 'Kanpur',
+  onSelectCity = () => {},
+  searchQuery = '',
+  onSearchChange = () => {},
+  onSearchSubmit = () => {},
   children,
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [shortlistOpen, setShortlistOpen] = useState(false);
+  const [bagOpen, setBagOpen] = useState(false);
+  const [bagMode, setBagMode] = useState('saved');
+  const [cityModalOpen, setCityModalOpen] = useState(false);
+  const [customCity, setCustomCity] = useState('');
+  const [hintIndex, setHintIndex] = useState(0);
 
   useEffect(() => {
     setMobileOpen(false);
   }, [pathname]);
 
   useEffect(() => {
+    const timer = window.setInterval(() => {
+      setHintIndex((prev) => (prev + 1) % SEARCH_HINTS.length);
+    }, 3500);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
     const onKeyDown = (e) => {
       if (e.key === 'Escape') {
         setMobileOpen(false);
-        setShortlistOpen(false);
+        setBagOpen(false);
+        setCityModalOpen(false);
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -57,73 +98,140 @@ export default function Layout({
   );
 
   const shortlistWaMessage = savedItems.length
-    ? `Hi ${SITE_CONFIG.brandName}, I saved the following items on your website and would love availability & quote details:\n${savedItems
+    ? `Hi ${SITE_CONFIG.brandName}, I saved the following items for ${city} and would love availability & quote details:\n${savedItems
         .map((it) => `- ${it.name} (${it.sku}, ${formatPrice(it.price)})`)
         .join('\n')}`
-    : `Hi ${SITE_CONFIG.brandName}, I would like to enquire about a custom celebration setup.`;
+    : `Hi ${SITE_CONFIG.brandName}, I would like to enquire about a custom celebration setup in ${city}.`;
 
   const generalWaUrl = buildWhatsAppUrl(
-    `Hi ${SITE_CONFIG.brandName}, I would like to enquire about balloon decorations or a custom celebration cake.`
+    `Hi ${SITE_CONFIG.brandName}, I would like to enquire about balloon decorations or a custom celebration cake in ${city}.`
   );
+
+  const openBag = (mode) => {
+    setBagMode(mode);
+    setBagOpen(true);
+  };
+
+  const handleCityPick = (selected) => {
+    const cleaned = selected.trim();
+    if (!cleaned) return;
+    onSelectCity(cleaned);
+    setCustomCity('');
+    setCityModalOpen(false);
+  };
+
+  const handleSearchFormSubmit = (e) => {
+    e.preventDefault();
+    onSearchSubmit(searchQuery);
+  };
 
   return (
     <div className="site-shell">
-      <header className="site-header">
-        <div className="container header-inner">
-          <a href={buildHref('/')} className="brand" aria-label={`${SITE_CONFIG.brandName} Home`}>
-            <span className="brand-monogram" aria-hidden="true">
-              {SITE_CONFIG.monogram}
-            </span>
-            <span className="brand-text">
-              <span className="brand-name">{SITE_CONFIG.brandName}</span>
-              <span className="brand-tagline">{SITE_CONFIG.tagline}</span>
-            </span>
-          </a>
-
-          <nav className="header-nav" aria-label="Primary navigation">
-            {NAV_ITEMS.map((item) => (
-              <a
-                key={item.to}
-                href={buildHref(item.to)}
-                className={`nav-link${isNavActive(item.to) ? ' active' : ''}`}
-              >
-                {item.label}
-              </a>
-            ))}
-          </nav>
-
-          <div className="header-actions">
-            {savedIds.length > 0 && (
+      <header className="site-header bd-header">
+        <div className="container bd-header-inner">
+          <div className="bd-header-top">
+            <div className="bd-header-left">
               <button
                 type="button"
-                className="shortlist-btn"
-                onClick={() => setShortlistOpen(true)}
-                aria-label={`Open shortlist (${savedIds.length} saved)`}
+                className="bd-menu-btn"
+                onClick={() => setMobileOpen(true)}
+                aria-label="Open navigation menu"
               >
-                <Heart size={16} fill="currentColor" />
-                <span className="shortlist-count">{savedIds.length}</span>
+                <Menu size={22} strokeWidth={2} />
+              </button>
+
+              <a
+                href={buildHref('/')}
+                className="bd-brand"
+                aria-label={`${SITE_CONFIG.brandName} Home`}
+              >
+                <span className="bd-brand-name">{SITE_CONFIG.brandName}</span>
+                <span className="bd-brand-tagline">{SITE_CONFIG.tagline}</span>
+              </a>
+            </div>
+
+            <div className="bd-header-right">
+              <button
+                type="button"
+                className="bd-city-btn"
+                onClick={() => setCityModalOpen(true)}
+                aria-label={`Change city (currently ${city || 'Select city'})`}
+              >
+                <MapPin size={19} className="bd-accent-icon" aria-hidden="true" />
+                <span className="bd-city-copy">
+                  <small>Decorating in</small>
+                  <strong>{city || 'Select city'}</strong>
+                </span>
+                <ChevronDown size={14} className="bd-city-chevron" aria-hidden="true" />
+              </button>
+
+              <button
+                type="button"
+                className="bd-icon-action"
+                onClick={() => openBag('saved')}
+                aria-label={`Saved items (${savedIds.length})`}
+              >
+                <span className="bd-icon-wrap">
+                  <Heart size={20} strokeWidth={1.75} />
+                  {savedIds.length > 0 && (
+                    <span className="bd-badge">{savedIds.length}</span>
+                  )}
+                </span>
+                <span className="bd-action-label">Saved</span>
+              </button>
+
+              <button
+                type="button"
+                className="bd-icon-action"
+                onClick={() => openBag('cart')}
+                aria-label={`Enquiry cart (${savedIds.length})`}
+              >
+                <span className="bd-icon-wrap">
+                  <ShoppingBag size={20} strokeWidth={1.75} />
+                  {savedIds.length > 0 && (
+                    <span className="bd-badge">{savedIds.length}</span>
+                  )}
+                </span>
+                <span className="bd-action-label">Cart</span>
+              </button>
+
+              <a
+                href={buildHref('/admin')}
+                className="bd-icon-action"
+                aria-label="Sign in"
+              >
+                <span className="bd-icon-wrap">
+                  <User size={20} strokeWidth={1.75} />
+                </span>
+                <span className="bd-action-label">Sign in</span>
+              </a>
+            </div>
+          </div>
+
+          <form
+            className="bd-search-pill"
+            onSubmit={handleSearchFormSubmit}
+            role="search"
+          >
+            <Search size={18} className="bd-accent-icon" aria-hidden="true" />
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => onSearchChange(e.target.value)}
+              placeholder={SEARCH_HINTS[hintIndex]}
+              aria-label="Search decorations and cakes"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                className="bd-search-clear"
+                onClick={() => onSearchChange('')}
+                aria-label="Clear search"
+              >
+                <X size={16} />
               </button>
             )}
-
-            <a
-              href={generalWaUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="btn btn-whatsapp btn-sm header-wa-desktop"
-            >
-              <MessageCircle size={14} aria-hidden="true" />
-              WhatsApp Enquiry
-            </a>
-
-            <button
-              type="button"
-              className="menu-toggle"
-              onClick={() => setMobileOpen(true)}
-              aria-label="Open navigation menu"
-            >
-              <Menu size={20} />
-            </button>
-          </div>
+          </form>
         </div>
       </header>
 
@@ -151,8 +259,16 @@ export default function Layout({
             <div className="footer-col">
               <h4>Contact Details</h4>
               <div className="footer-links">
-                {SITE_CONFIG.phoneHref !== '#' ? <a href={SITE_CONFIG.phoneHref}>{SITE_CONFIG.phoneDisplay}</a> : <span>{SITE_CONFIG.phoneDisplay}</span>}
-                {SITE_CONFIG.email.includes('@') ? <a href={`mailto:${SITE_CONFIG.email}`}>{SITE_CONFIG.email}</a> : <span>{SITE_CONFIG.email}</span>}
+                {SITE_CONFIG.phoneHref !== '#' ? (
+                  <a href={SITE_CONFIG.phoneHref}>{SITE_CONFIG.phoneDisplay}</a>
+                ) : (
+                  <span>{SITE_CONFIG.phoneDisplay}</span>
+                )}
+                {SITE_CONFIG.email.includes('@') ? (
+                  <a href={`mailto:${SITE_CONFIG.email}`}>{SITE_CONFIG.email}</a>
+                ) : (
+                  <span>{SITE_CONFIG.email}</span>
+                )}
                 <span>{SITE_CONFIG.address}</span>
                 <span>{SITE_CONFIG.hours}</span>
               </div>
@@ -161,7 +277,9 @@ export default function Layout({
             <div className="footer-col">
               <h4>Connect</h4>
               <div className="footer-connect">
-                <a href={buildHref('/admin')} className="footer-pill">Studio Admin</a>
+                <a href={buildHref('/admin')} className="footer-pill">
+                  Studio Admin
+                </a>
                 <a
                   href={generalWaUrl}
                   target="_blank"
@@ -197,16 +315,11 @@ export default function Layout({
           aria-modal="true"
           aria-label="Navigation menu"
         >
-          <div className="drawer-panel" onClick={(e) => e.stopPropagation()}>
+          <div className="drawer-panel bd-nav-drawer" onClick={(e) => e.stopPropagation()}>
             <div className="drawer-header">
-              <div className="brand">
-                <span className="brand-monogram" aria-hidden="true">
-                  {SITE_CONFIG.monogram}
-                </span>
-                <span className="brand-text">
-                  <span className="brand-name">{SITE_CONFIG.brandName}</span>
-                  <span className="brand-tagline">{SITE_CONFIG.tagline}</span>
-                </span>
+              <div className="bd-brand">
+                <span className="bd-brand-name">{SITE_CONFIG.brandName}</span>
+                <span className="bd-brand-tagline">{SITE_CONFIG.tagline}</span>
               </div>
               <button
                 type="button"
@@ -218,7 +331,7 @@ export default function Layout({
               </button>
             </div>
 
-            <nav className="mobile-nav-list" aria-label="Mobile navigation">
+            <nav className="mobile-nav-list" aria-label="Menu navigation">
               {NAV_ITEMS.map((item) => (
                 <a
                   key={item.to}
@@ -229,23 +342,28 @@ export default function Layout({
                   <ChevronRight size={16} aria-hidden="true" />
                 </a>
               ))}
+              <a
+                href={buildHref('/admin')}
+                className={`mobile-nav-link${pathname === '/admin' ? ' active' : ''}`}
+              >
+                Studio Admin / Sign in
+                <ChevronRight size={16} aria-hidden="true" />
+              </a>
             </nav>
 
             <div style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: '10px' }}>
-              {savedIds.length > 0 && (
-                <button
-                  type="button"
-                  className="btn btn-outline"
-                  style={{ width: '100%' }}
-                  onClick={() => {
-                    setMobileOpen(false);
-                    setShortlistOpen(true);
-                  }}
-                >
-                  <Heart size={15} />
-                  View Shortlist ({savedIds.length})
-                </button>
-              )}
+              <button
+                type="button"
+                className="btn btn-outline"
+                style={{ width: '100%' }}
+                onClick={() => {
+                  setMobileOpen(false);
+                  openBag('saved');
+                }}
+              >
+                <Heart size={15} />
+                View Saved ({savedIds.length})
+              </button>
               <a
                 href={generalWaUrl}
                 target="_blank"
@@ -261,27 +379,29 @@ export default function Layout({
         </div>
       )}
 
-      {shortlistOpen && (
+      {bagOpen && (
         <div
           className="drawer-backdrop"
-          onClick={() => setShortlistOpen(false)}
+          onClick={() => setBagOpen(false)}
           role="dialog"
           aria-modal="true"
-          aria-label="Saved shortlist"
+          aria-label={bagMode === 'cart' ? 'Enquiry cart' : 'Saved items'}
         >
           <div className="drawer-panel" onClick={(e) => e.stopPropagation()}>
             <div className="drawer-header">
               <div>
-                <h2 className="title-lg">Your Shortlist</h2>
+                <h2 className="title-lg">
+                  {bagMode === 'cart' ? 'Enquiry Cart' : 'Saved Shortlist'}
+                </h2>
                 <p className="body-md">
-                  {savedItems.length} saved {savedItems.length === 1 ? 'item' : 'items'}
+                  {savedItems.length} {savedItems.length === 1 ? 'item' : 'items'} · {city}
                 </p>
               </div>
               <button
                 type="button"
                 className="icon-close-btn"
-                onClick={() => setShortlistOpen(false)}
-                aria-label="Close shortlist"
+                onClick={() => setBagOpen(false)}
+                aria-label="Close drawer"
               >
                 <X size={18} />
               </button>
@@ -289,7 +409,7 @@ export default function Layout({
 
             {savedItems.length === 0 ? (
               <div style={{ padding: '24px 0', color: 'var(--ink-muted)' }}>
-                Tap the heart icon on any decoration package or cake to save it here and enquire in one message.
+                Tap the heart icon on any decoration package or cake to add it here and send one combined WhatsApp enquiry.
               </div>
             ) : (
               <>
@@ -300,7 +420,7 @@ export default function Layout({
                       <div className="shortlist-meta">
                         <a
                           href={buildHref(`/item/${item.kind}/${item.slug}`)}
-                          onClick={() => setShortlistOpen(false)}
+                          onClick={() => setBagOpen(false)}
                         >
                           <h4>{item.name}</h4>
                         </a>
@@ -330,7 +450,7 @@ export default function Layout({
                     style={{ width: '100%' }}
                   >
                     <MessageCircle size={15} aria-hidden="true" />
-                    Send Shortlist on WhatsApp
+                    Send Enquiry on WhatsApp
                   </a>
                   <button
                     type="button"
@@ -338,11 +458,71 @@ export default function Layout({
                     style={{ width: '100%' }}
                     onClick={onClearSaved}
                   >
-                    Clear Shortlist
+                    Clear List
                   </button>
                 </div>
               </>
             )}
+          </div>
+        </div>
+      )}
+
+      {cityModalOpen && (
+        <div
+          className="bd-modal-backdrop"
+          onClick={() => setCityModalOpen(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Select your city"
+        >
+          <div className="bd-city-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="drawer-header" style={{ paddingBottom: '12px' }}>
+              <div>
+                <h2 className="title-lg">Select Your City</h2>
+                <p className="body-md">Choose where you&rsquo;re planning your celebration.</p>
+              </div>
+              <button
+                type="button"
+                className="icon-close-btn"
+                onClick={() => setCityModalOpen(false)}
+                aria-label="Close city selector"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <div className="bd-city-grid">
+              {POPULAR_CITIES.map((name) => (
+                <button
+                  key={name}
+                  type="button"
+                  className={`bd-city-chip${city === name ? ' active' : ''}`}
+                  onClick={() => handleCityPick(name)}
+                >
+                  <MapPin size={14} aria-hidden="true" />
+                  {name}
+                </button>
+              ))}
+            </div>
+
+            <form
+              className="bd-city-custom"
+              onSubmit={(e) => {
+                e.preventDefault();
+                handleCityPick(customCity);
+              }}
+            >
+              <input
+                type="text"
+                value={customCity}
+                onChange={(e) => setCustomCity(e.target.value)}
+                placeholder="Or enter another city..."
+                aria-label="Enter custom city name"
+              />
+              <button type="submit" className="btn btn-primary btn-sm">
+                Apply
+              </button>
+            </form>
           </div>
         </div>
       )}

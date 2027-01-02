@@ -12,6 +12,7 @@ import AdminPage from './pages/AdminPage.jsx';
 import { SITE_CONFIG } from './data/siteData.js';
 
 const STORAGE_KEY = 'atelier_fete_shortlist_v1';
+const CITY_STORAGE_KEY = 'celebration_studio_city_v1';
 
 function readSaved() {
   try {
@@ -23,9 +24,19 @@ function readSaved() {
   }
 }
 
+function readCity() {
+  try {
+    return window.localStorage.getItem(CITY_STORAGE_KEY) || 'Kanpur';
+  } catch {
+    return 'Kanpur';
+  }
+}
+
 export default function App() {
-  const { pathname, params } = useRouter();
+  const { pathname, params, navigate } = useRouter();
   const [savedIds, setSavedIds] = useState(readSaved);
+  const [city, setCity] = useState(readCity);
+  const [headerSearch, setHeaderSearch] = useState(() => params.get('q') || '');
 
   useEffect(() => {
     try {
@@ -36,16 +47,30 @@ export default function App() {
   }, [savedIds]);
 
   useEffect(() => {
+    try {
+      window.localStorage.setItem(CITY_STORAGE_KEY, city);
+    } catch {
+      // ignore storage quota errors
+    }
+  }, [city]);
+
+  useEffect(() => {
+    const q = params.get('q');
+    if (q !== null) setHeaderSearch(q);
+  }, [params]);
+
+  useEffect(() => {
     const titles = {
-      '/': `${SITE_CONFIG.brandName} — Bespoke Balloon Decor & Custom Cakes`,
-      '/decorations': `Decorations — ${SITE_CONFIG.brandName}`,
+      '/': `${SITE_CONFIG.brandName} — Balloon Decorations in ${city}`,
+      '/decorations': `Decorations in ${city} — ${SITE_CONFIG.brandName}`,
       '/cakes': `Celebration Cakes — ${SITE_CONFIG.brandName}`,
       '/gallery': `Gallery — ${SITE_CONFIG.brandName}`,
       '/about': `About Us — ${SITE_CONFIG.brandName}`,
       '/contact': `Contact & Enquiry — ${SITE_CONFIG.brandName}`,
+      '/admin': `Studio Admin — ${SITE_CONFIG.brandName}`,
     };
     document.title = titles[pathname] || `${SITE_CONFIG.brandName}`;
-  }, [pathname]);
+  }, [pathname, city]);
 
   const toggleSave = (id) => {
     setSavedIds((prev) =>
@@ -55,10 +80,25 @@ export default function App() {
 
   const clearSaved = () => setSavedIds([]);
 
+  const handleHeaderSearchSubmit = (query) => {
+    const trimmed = query.trim();
+    if (pathname !== '/' && pathname !== '/decorations') {
+      navigate('/decorations', trimmed ? { q: trimmed } : undefined);
+    }
+  };
+
   const renderPage = () => {
     if (pathname === '/admin') return <AdminPage />;
     if (pathname === '/') {
-      return <HomePage savedIds={savedIds} onToggleSave={toggleSave} />;
+      return (
+        <HomePage
+          savedIds={savedIds}
+          onToggleSave={toggleSave}
+          city={city}
+          externalSearch={headerSearch}
+          onSearchChange={setHeaderSearch}
+        />
+      );
     }
     if (pathname === '/decorations') {
       return (
@@ -66,6 +106,9 @@ export default function App() {
           params={params}
           savedIds={savedIds}
           onToggleSave={toggleSave}
+          city={city}
+          externalSearch={headerSearch}
+          onSearchChange={setHeaderSearch}
         />
       );
     }
@@ -94,7 +137,15 @@ export default function App() {
         />
       );
     }
-    return <HomePage savedIds={savedIds} onToggleSave={toggleSave} />;
+    return (
+      <HomePage
+        savedIds={savedIds}
+        onToggleSave={toggleSave}
+        city={city}
+        externalSearch={headerSearch}
+        onSearchChange={setHeaderSearch}
+      />
+    );
   };
 
   return (
@@ -103,6 +154,11 @@ export default function App() {
       savedIds={savedIds}
       onToggleSave={toggleSave}
       onClearSaved={clearSaved}
+      city={city}
+      onSelectCity={setCity}
+      searchQuery={headerSearch}
+      onSearchChange={setHeaderSearch}
+      onSearchSubmit={handleHeaderSearchSubmit}
     >
       {renderPage()}
     </Layout>

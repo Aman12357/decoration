@@ -14,10 +14,22 @@ const QUICK_CATEGORIES = [
   'Baby Shower',
 ];
 
-export default function DecorationsPage({ params, savedIds = [], onToggleSave = () => {} }) {
+export default function DecorationsPage({
+  params,
+  savedIds = [],
+  onToggleSave = () => {},
+  city = 'Kanpur',
+  externalSearch,
+  onSearchChange,
+}) {
   const [category, setCategory] = useState('All');
   const [style, setStyle] = useState('All styles');
-  const [search, setSearch] = useState('');
+  const [localSearch, setLocalSearch] = useState('');
+  const search = externalSearch !== undefined ? externalSearch : localSearch;
+  const setSearch = (val) => {
+    if (onSearchChange) onSearchChange(val);
+    else setLocalSearch(val);
+  };
   const [sort, setSort] = useState('popular');
   const [budgetOnly, setBudgetOnly] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -50,13 +62,13 @@ export default function DecorationsPage({ params, savedIds = [], onToggleSave = 
 
   return (
     <div className="marketplace-page">
-      <div className="marketplace-breadcrumb"><span>Home</span><span>/</span><span>Balloon Decorations</span><span>/</span><strong>Kanpur</strong></div>
+      <div className="marketplace-breadcrumb"><span>Home</span><span>/</span><span>Balloon Decorations</span><span>/</span><strong>{city}</strong></div>
 
       <section className="marketplace-intro">
         <div className="marketplace-heading">
           <div>
-            <div className="marketplace-location"><MapPin size={15} /> Decorating in <strong>Kanpur</strong><ChevronDown size={14} /></div>
-            <h1>Balloon &amp; Birthday Decoration in Kanpur</h1>
+            <div className="marketplace-location"><MapPin size={15} /> Decorating in <strong>{city}</strong><ChevronDown size={14} /></div>
+            <h1>Balloon &amp; Birthday Decoration in {city}</h1>
             <p>Browse balloon decoration designs for birthdays, anniversaries, baby showers and special celebrations.</p>
             <div className="marketplace-price-line">Starting from <strong>{formatPrice(lowestPrice)}</strong></div>
           </div>
@@ -86,7 +98,7 @@ export default function DecorationsPage({ params, savedIds = [], onToggleSave = 
         <ShopByTheme lowestPriceLabel={formatPrice(lowestPrice)} />
 
         <div className="marketplace-products-heading">
-          <div><span className="marketplace-eyebrow">Made for your moments</span><h2>Balloon Decorations in Kanpur</h2><p>{filtered.length} designs available in this catalogue</p></div>
+          <div><span className="marketplace-eyebrow">Made for your moments</span><h2>Balloon Decorations in {city}</h2><p>{filtered.length} designs available in this catalogue</p></div>
           <div className="marketplace-sort">
             <button type="button" className="marketplace-filter-button" onClick={() => setFiltersOpen(!filtersOpen)}><SlidersHorizontal size={16}/> Filters</button>
             <label><ArrowDownUp size={15}/><select value={sort} onChange={(event) => setSort(event.target.value)} aria-label="Sort decorations"><option value="popular">Popularity</option><option value="low">Price: Low to High</option><option value="high">Price: High to Low</option><option value="name">Name</option></select></label>
@@ -109,7 +121,7 @@ export default function DecorationsPage({ params, savedIds = [], onToggleSave = 
         <div className="marketplace-info-row">
           <div><Sparkles size={20}/><strong>Thoughtful decoration designs</strong><span>Choose a look that suits your occasion and space.</span></div>
           <div><Check size={20}/><strong>Clear starting prices</strong><span>Final quote can be confirmed before you place an order.</span></div>
-          <div><MapPin size={20}/><strong>Kanpur service area</strong><span>Share your locality to confirm delivery and setup availability.</span></div>
+          <div><MapPin size={20}/><strong>{city} service area</strong><span>Share your locality to confirm delivery and setup availability.</span></div>
         </div>
       </section>
 
