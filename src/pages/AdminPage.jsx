@@ -42,6 +42,8 @@ export default function AdminPage() {
   const [tab, setTab] = useState('orders');
   const [contentSection, setContentSection] = useState('catalog');
   const [content, setContent] = useState({});
+  const [showAddProduct, setShowAddProduct] = useState(false);
+  const [newProduct, setNewProduct] = useState({ kind: 'decoration', name: '', category: 'Birthday Decorations', price: '', image: '', shortDesc: '', fullDesc: '', tag: '', weightPrices: '', flavourShort: 'Custom flavour' });
 
   async function api(url, options = {}) {
     const response = await fetch(url, { credentials: 'same-origin', ...options, headers: { 'content-type': 'application/json', ...(options.headers || {}) } });
@@ -104,6 +106,33 @@ export default function AdminPage() {
   function savedValue(key, fallback = {}) { return content[key] || fallback; }
   function patchDraft(key, fallback, fieldName, value) {
     setContent(prev => ({ ...prev, [key]: { ...(prev[key] || fallback), [fieldName]: value } }));
+  }
+  async function createProduct(e) {
+    e.preventDefault();
+    if (!newProduct.name.trim()) { setError('Enter a product name.'); return; }
+    if (!newProduct.image) { setError('Upload a product photo before saving.'); return; }
+    if (!Number.isFinite(Number(newProduct.price)) || Number(newProduct.price) < 0) { setError('Enter a valid price in rupees.'); return; }
+    if (newProduct.kind === 'cake' && !newProduct.weightPrices.trim()) { setError('Add at least one cake size and price, for example: 1 kg = 999.'); return; }
+    const id = `custom-${crypto.randomUUID().replaceAll('-', '').slice(0, 16)}`;
+    const slugBase = newProduct.name.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 65) || 'new-item';
+    const value = { ...newProduct, isCustom: true, slug: `${slugBase}-${id.slice(-5)}`, sku: `YS-${id.slice(-6).toUpperCase()}`, price: Math.round(Number(newProduct.price)) };
+    setBusy(true); setError(''); setNotice('');
+    try {
+      await api('/api/admin/content', { method: 'PUT', body: JSON.stringify({ key: `product:${id}`, value }) });
+      await loadContent();
+      setNewProduct({ kind: 'decoration', name: '', category: 'Birthday Decorations', price: '', image: '', shortDesc: '', fullDesc: '', tag: '', weightPrices: '', flavourShort: 'Custom flavour' });
+      setShowAddProduct(false);
+      setNotice('New catalogue item added and published.');
+    } catch (err) { setError(err.message); } finally { setBusy(false); }
+  }
+  async function chooseNewProductImage(file) {
+    if (!file) return;
+    setBusy(true); setError('');
+    try {
+      const image = await compressImage(file);
+      setNewProduct(prev => ({ ...prev, image }));
+      setNotice('Photo added. Save the new catalogue item to publish it.');
+    } catch (err) { setError(err.message); } finally { setBusy(false); }
   }
   async function saveContent(key, fallback) {
     setBusy(true); setError(''); setNotice('');
@@ -195,7 +224,30 @@ export default function AdminPage() {
           <h2 style={{ margin: '0 0 6px' }}>Edit website content</h2>
           <p style={{ margin: '0 0 18px', color: '#666' }}>Change prices, descriptions and photos. Save each item to publish the changes.</p>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 18 }}>{contentButton('catalog','Decorations & cakes')}{contentButton('gallery','Gallery photos')}{contentButton('themes','Kids themes')}{contentButton('sections','Page sections')}</div>
-          {contentSection === 'catalog' && <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,340px),1fr))', gap: 14 }}>{ALL_CATALOG_ITEMS.map(item => editorCard(item.name, item.kind === 'cake' ? 'Cake product' : 'Decoration package', 'product:' + item.id, { name: item.name, price: item.price, image: item.image, shortDesc: item.shortDesc, fullDesc: item.fullDesc, tag: item.tag || '', weightPrices: (item.weights || []).map(weight => weight.label + ' = ' + weight.price).join('\n') }, [{key:'name',label:'Product name'},{key:'price',label:'Starting price (₹)',type:'number'},...(item.kind === 'cake' ? [{key:'weightPrices',label:'Cake size prices (one per line: 1 kg = 999)',multiline:true}] : []),{key:'tag',label:'Badge / label'},{key:'shortDesc',label:'Short description',multiline:true},{key:'fullDesc',label:'Full description',multiline:true}]))}</div>}
+          {contentSection === 'catalog' && <>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginBottom: 16 }}>
+              <div><strong>{ALL_CATALOG_ITEMS.length} catalogue items</strong><p style={{ margin: '4px 0 0', color: '#666', fontSize: 13 }}>Add new decoration designs or cake products. They appear on the public catalogue after saving.</p></div>
+              <button type="button" onClick={() => { setShowAddProduct(v => !v); setError(''); setNotice(''); }} style={primary}><ImagePlus size={15}/> {showAddProduct ? 'Close new item form' : 'Add new design / product'}</button>
+            </div>
+            {showAddProduct && <form onSubmit={createProduct} style={{ border: '1px solid #dcdcdc', borderRadius: 10, padding: 18, marginBottom: 18, display: 'grid', gap: 13, background: '#fff' }}>
+              <h3 style={{ margin: 0 }}>Add to catalogue</h3>
+              <label style={{ display: 'grid', gap: 6, fontSize: 13, fontWeight: 600, color: '#444' }}>Item type<select value={newProduct.kind} onChange={e => setNewProduct(p => ({ ...p, kind: e.target.value, category: e.target.value === 'cake' ? 'Custom Cakes' : 'Birthday Decorations' }))} style={inputStyle}><option value="decoration">Decoration design</option><option value="cake">Cake product</option></select></label>
+              <label style={{ display: 'grid', gap: 6, fontSize: 13, fontWeight: 600, color: '#444' }}>Product / design name<input required maxLength={140} value={newProduct.name} onChange={e => setNewProduct(p => ({ ...p, name: e.target.value }))} placeholder="e.g. Blue and Silver Birthday Setup" style={inputStyle}/></label>
+              <label style={{ display: 'grid', gap: 6, fontSize: 13, fontWeight: 600, color: '#444' }}>Category<input required maxLength={80} list="catalog-category-options" value={newProduct.category} onChange={e => setNewProduct(p => ({ ...p, category: e.target.value }))} placeholder="Choose or type a new category" style={inputStyle}/><datalist id="catalog-category-options">{(newProduct.kind === 'cake' ? ['Birthday Cakes','Chocolate Cakes','Designer Cakes','Photo Cakes','Anniversary Cakes','Custom Cakes'] : ['Birthday Decorations','Anniversary Decorations','Baby Shower Decorations','Room Decorations','Balloon Arches','Balloon Backdrops','Surprise Decorations','Custom Event Decorations']).map(x => <option key={x} value={x}/>)}</datalist></label>
+              <label style={{ display: 'grid', gap: 6, fontSize: 13, fontWeight: 600, color: '#444' }}>Starting price (₹)<input required type="number" min="0" step="1" value={newProduct.price} onChange={e => setNewProduct(p => ({ ...p, price: e.target.value }))} style={inputStyle}/></label>
+              {newProduct.kind === 'cake' && <><label style={{ display: 'grid', gap: 6, fontSize: 13, fontWeight: 600, color: '#444' }}>Cake size prices (one per line: 1 kg = 999)<textarea required rows={3} value={newProduct.weightPrices} onChange={e => setNewProduct(p => ({ ...p, weightPrices: e.target.value }))} placeholder={'0.5 kg = 599\n1 kg = 999\n2 kg = 1799'} style={{ ...inputStyle, resize: 'vertical' }}/></label><label style={{ display: 'grid', gap: 6, fontSize: 13, fontWeight: 600, color: '#444' }}>Flavour<input value={newProduct.flavourShort} onChange={e => setNewProduct(p => ({ ...p, flavourShort: e.target.value }))} style={inputStyle}/></label></>}
+              <label style={{ display: 'grid', gap: 6, fontSize: 13, fontWeight: 600, color: '#444' }}>Short description<textarea rows={2} maxLength={700} value={newProduct.shortDesc} onChange={e => setNewProduct(p => ({ ...p, shortDesc: e.target.value }))} style={{ ...inputStyle, resize: 'vertical' }}/></label>
+              <label style={{ display: 'grid', gap: 6, fontSize: 13, fontWeight: 600, color: '#444' }}>Full description<textarea rows={3} maxLength={3000} value={newProduct.fullDesc} onChange={e => setNewProduct(p => ({ ...p, fullDesc: e.target.value }))} style={{ ...inputStyle, resize: 'vertical' }}/></label>
+              <label style={{ display: 'grid', gap: 6, fontSize: 13, fontWeight: 600, color: '#444' }}>Badge / label<input maxLength={40} value={newProduct.tag} onChange={e => setNewProduct(p => ({ ...p, tag: e.target.value }))} placeholder="Optional" style={inputStyle}/></label>
+              <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
+                {newProduct.image && <img src={newProduct.image} alt="New catalogue preview" style={{ width: 112, height: 82, objectFit: 'cover', borderRadius: 7, border: '1px solid #ddd' }}/>}
+                <label style={{ ...secondary, display: 'inline-flex', alignItems: 'center', gap: 7, cursor: 'pointer' }}><ImagePlus size={14}/> {newProduct.image ? 'Replace photo' : 'Upload product photo'}<input type="file" accept="image/*" disabled={busy} onChange={e => chooseNewProductImage(e.target.files?.[0])} style={{ display: 'none' }}/></label>
+                <span style={{ color: '#777', fontSize: 12 }}>Required. Automatically compressed to WebP (max 340 KB).</span>
+              </div>
+              <div style={{ display: 'flex', gap: 9, flexWrap: 'wrap' }}><button disabled={busy} style={primary}>{busy ? 'Saving…' : 'Save and publish item'}</button><button type="button" onClick={() => setShowAddProduct(false)} style={secondary}>Cancel</button></div>
+            </form>}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,340px),1fr))', gap: 14 }}>{ALL_CATALOG_ITEMS.map(item => editorCard(item.name, item.kind === 'cake' ? 'Cake product' : 'Decoration package', 'product:' + item.id, { name: item.name, price: item.price, image: item.image, shortDesc: item.shortDesc, fullDesc: item.fullDesc, tag: item.tag || '', weightPrices: (item.weights || []).map(weight => weight.label + ' = ' + weight.price).join('\n') }, [{key:'name',label:'Product name'},{key:'price',label:'Starting price (₹)',type:'number'},...(item.kind === 'cake' ? [{key:'weightPrices',label:'Cake size prices (one per line: 1 kg = 999)',multiline:true}] : []),{key:'tag',label:'Badge / label'},{key:'shortDesc',label:'Short description',multiline:true},{key:'fullDesc',label:'Full description',multiline:true}]))}</div>
+          </>}
           {contentSection === 'gallery' && <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,340px),1fr))', gap: 14 }}>{GALLERY_ITEMS.map(item => editorCard(item.title, item.category, 'gallery:' + item.id, { title: item.title, caption: item.caption, image: item.image }, [{key:'title',label:'Photo title'},{key:'caption',label:'Caption',multiline:true}]))}</div>}
           {contentSection === 'themes' && <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,300px),1fr))', gap: 14 }}>{PARTY_THEMES.map(item => editorCard(item.label, 'Kids party theme', 'theme:' + item.id, { image: item.image, desc: item.desc }, [{key:'desc',label:'Theme description',multiline:true}]))}</div>}
           {contentSection === 'sections' && <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,340px),1fr))', gap: 14 }}>{editorCard('About page photo', 'Main studio image on the About Us page', 'section:about', { image: SITE_IMAGES.about }, [])}</div>}
