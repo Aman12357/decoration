@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowDownUp, Check, ChevronDown, MapPin, Search, SlidersHorizontal, Sparkles, Star, X } from 'lucide-react';
+import { ArrowDownUp, Check, ChevronDown, MapPin, Search, SlidersHorizontal, Sparkles, X } from 'lucide-react';
 import { DECORATION_CATEGORIES, DECORATION_PACKAGES, formatPrice } from '../data/siteData.js';
 import ProductCard from '../components/ProductCard.jsx';
 
@@ -19,7 +19,6 @@ export default function DecorationsPage({ params, savedIds = [], onToggleSave = 
   const [search, setSearch] = useState('');
   const [sort, setSort] = useState('popular');
   const [budgetOnly, setBudgetOnly] = useState(false);
-  const [ratingOnly, setRatingOnly] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
 
   useEffect(() => {
@@ -34,14 +33,17 @@ export default function DecorationsPage({ params, savedIds = [], onToggleSave = 
         (category === 'Birthday Decoration' && item.category.includes('Birthday')) ||
         (category === 'Room Decoration' && /room|surprise|anniversary/i.test(item.name));
       const matchesSearch = !query || `${item.name} ${item.category} ${item.shortDesc} ${item.palette}`.toLowerCase().includes(query);
+      const searchable = `${item.name} ${item.shortDesc} ${item.category}`.toLowerCase();
+      const styleTerms = { Arch: /arch/, Simple: /simple|basic|minimal/, 'U Shape': /u.?shape/, Ring: /ring/, Flex: /flex/, Sequence: /sequence|sequin/, Cabana: /cabana/ };
+      const matchesStyle = style === 'All styles' || (styleTerms[style] ? styleTerms[style].test(searchable) : searchable.includes(style.toLowerCase()));
       const matchesBudget = !budgetOnly || item.price <= 3000;
-      return matchesCategory && matchesSearch && matchesBudget;
+      return matchesCategory && matchesSearch && matchesBudget && matchesStyle;
     });
     if (sort === 'low') list.sort((a, b) => a.price - b.price);
     if (sort === 'high') list.sort((a, b) => b.price - a.price);
     if (sort === 'name') list.sort((a, b) => a.name.localeCompare(b.name));
     return list;
-  }, [category, search, sort, budgetOnly]);
+  }, [category, search, sort, budgetOnly, style]);
 
   const lowestPrice = Math.min(...DECORATION_PACKAGES.map((item) => item.price));
 
@@ -89,9 +91,8 @@ export default function DecorationsPage({ params, savedIds = [], onToggleSave = 
         </div>
 
         {filtersOpen && <div className="marketplace-filter-panel">
-          <div className="marketplace-filter-heading"><strong>Filter packages</strong><button type="button" onClick={() => {setBudgetOnly(false);setRatingOnly(false);setCategory('All');}}><X size={14}/> Clear all</button></div>
+          <div className="marketplace-filter-heading"><strong>Filter packages</strong><button type="button" onClick={() => {setBudgetOnly(false);setCategory('All');setStyle('All styles');setSearch('');}}><X size={14}/> Clear all</button></div>
           <label><input type="checkbox" checked={budgetOnly} onChange={(event) => setBudgetOnly(event.target.checked)}/> Budget packages (up to ₹3,000)</label>
-          <label><input type="checkbox" checked={ratingOnly} onChange={(event) => setRatingOnly(event.target.checked)}/> Top rated <span className="marketplace-muted">(rating data not yet configured)</span></label>
         </div>}
 
         <div className="marketplace-category-tabs">
