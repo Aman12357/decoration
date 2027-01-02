@@ -83,7 +83,7 @@ export default function DecorationsPage({ params, savedIds = [], onToggleSave = 
           {STYLE_FILTERS.map((item) => <button key={item} type="button" className={style === item ? 'active' : ''} onClick={() => setStyle(item)}>{item}</button>)}
         </div>
 
-        <ShopByTheme />
+        <ShopByTheme lowestPriceLabel={formatPrice(lowestPrice)} />
 
         <div className="marketplace-products-heading">
           <div><span className="marketplace-eyebrow">Made for your moments</span><h2>Balloon Decorations in Kanpur</h2><p>{filtered.length} designs available in this catalogue</p></div>
@@ -113,7 +113,7 @@ export default function DecorationsPage({ params, savedIds = [], onToggleSave = 
         </div>
       </section>
 
-      <section className="marketplace-howto">
+      <section className="marketplace-howto" id="how-to-book">
         <div><span className="marketplace-eyebrow">A simple enquiry process</span><h2>How to book your decoration</h2><p>Choose a design and send your event details. We will confirm the final quote and availability directly.</p></div>
         <div className="marketplace-steps">
           <article><b>1</b><strong>Choose a design</strong><span>Compare photos, styles and starting prices.</span></article>

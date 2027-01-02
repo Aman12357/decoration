@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { MessageCircle, X } from 'lucide-react';
+import { ChevronDown, ChevronUp, MessageCircle, X } from 'lucide-react';
 import { SITE_CONFIG, buildWhatsAppUrl } from '../data/siteData.js';
+import { buildHref } from '../lib/router.js';
 
 function ThemeArtwork({ id }) {
   switch (id) {
@@ -187,13 +188,34 @@ export const PARTY_THEMES = [
   { id: 'unicorn', label: 'Unicorn', desc: 'Pastel rainbow arch, shimmering clouds & golden horn centerpiece.' },
 ];
 
-export default function ShopByTheme() {
+export default function ShopByTheme({ lowestPriceLabel = '₹2,499' }) {
   const [selectedTheme, setSelectedTheme] = useState(null);
+  const [expanded, setExpanded] = useState(false);
+
+  const scrollToHowToBook = () => {
+    const el = document.getElementById('how-to-book');
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
+  };
 
   return (
-    <section className="theme-section" aria-labelledby="shop-by-theme-heading">
+    <section className="theme-section" aria-labelledby="kids-theme-heading">
+      <div className="theme-intro">
+        <h2 id="kids-theme-heading" className="theme-title-main">
+          Kids Theme 1st Birthday Decoration
+        </h2>
+        <div className="theme-meta-links">
+          <span>From <strong>{lowestPriceLabel}</strong></span>
+          <button type="button" onClick={scrollToHowToBook}>How to book</button>
+          <a href={buildHref('/about')}>Guide</a>
+          <a href={buildHref('/contact')}>FAQs</a>
+          <a href={buildHref('/about')} className="theme-about-link">
+            About <ChevronDown size={13} aria-hidden="true" />
+          </a>
+        </div>
+      </div>
+
       <div className="theme-heading-row">
-        <h2 id="shop-by-theme-heading" className="theme-heading">
+        <h3 className="theme-heading">
           Shop by theme
           <svg
             className="theme-burst"
@@ -201,14 +223,27 @@ export default function ShopByTheme() {
             aria-hidden="true"
             fill="none"
           >
-            <path d="M4 12L10 3" stroke="#E86588" strokeWidth="2.6" strokeLinecap="round" />
-            <path d="M10 15L21 9" stroke="#E86588" strokeWidth="2.6" strokeLinecap="round" />
-            <path d="M12 20L24 19" stroke="#E86588" strokeWidth="2.6" strokeLinecap="round" />
+            <path d="M4 12L10 3" stroke="#C94A77" strokeWidth="2.5" strokeLinecap="round" />
+            <path d="M10 15L21 9" stroke="#C94A77" strokeWidth="2.5" strokeLinecap="round" />
+            <path d="M12 20L24 19" stroke="#C94A77" strokeWidth="2.5" strokeLinecap="round" />
           </svg>
-        </h2>
+        </h3>
+        <button
+          type="button"
+          className="theme-view-all"
+          onClick={() => setExpanded((prev) => !prev)}
+          aria-expanded={expanded}
+        >
+          {expanded ? 'Show less' : `View all ${PARTY_THEMES.length}`}
+          {expanded ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+        </button>
       </div>
 
-      <div className="theme-strip" role="list" aria-label="Party decoration themes">
+      <div
+        className={`theme-strip${expanded ? ' theme-strip-expanded' : ''}`}
+        role="list"
+        aria-label="Party decoration themes"
+      >
         {PARTY_THEMES.map((theme) => {
           const isSelected = selectedTheme?.id === theme.id;
           return (
