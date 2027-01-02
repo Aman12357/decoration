@@ -110,14 +110,14 @@ export default function AdminPage() {
     try {
       const value = content[key] || fallback;
       await api('/api/admin/content', { method: 'PUT', body: JSON.stringify({ key, value }) });
-      applySiteContent(content);
-      window.dispatchEvent(new Event('site-content-updated'));
+      await loadContent();
       setNotice('Saved. Your website content is updated.');
     } catch (e) { setError(e.message); } finally { setBusy(false); }
   }
   async function imageField(key, fallback, fieldName = 'image') {
     const picker = document.createElement('input');
-    picker.type = 'file'; picker.accept = 'image/*';
+    picker.type = 'file'; picker.accept = 'image/*'; picker.style.display = 'none';
+    document.body.appendChild(picker);
     picker.onchange = async () => {
       const file = picker.files?.[0]; if (!file) return;
       setBusy(true); setError(''); setNotice('');
@@ -126,7 +126,7 @@ export default function AdminPage() {
         const value = { ...(content[key] || fallback), [fieldName]: image };
         setContent(prev => ({ ...prev, [key]: value }));
         setNotice('Photo ready. Click Save on this item to publish it.');
-      } catch (e) { setError(e.message); } finally { setBusy(false); }
+      } catch (e) { setError(e.message); } finally { setBusy(false); picker.remove(); }
     };
     picker.click();
   }
