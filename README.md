@@ -36,3 +36,37 @@ Update `src/data/siteData.js` to customize:
 - `TESTIMONIALS` & `FAQS`: Replace sample client notes with real reviews before launch.
 
 This project is frontend-only. Enquiries and orders open WhatsApp with pre-filled details; no backend, database, login, or payment gateway is included.
+
+## Free backend (Cloudflare Pages Functions + D1)
+
+The project now includes a Cloudflare Pages Functions API backed by D1.
+
+- `POST /api/bookings` stores decoration booking requests.
+- `POST /api/orders` stores cake order requests.
+- `GET /api/health` checks the API and database connection.
+- `/#/admin` opens the protected studio dashboard.
+- Admins can review requests, update order status, and record payment status.
+- Customers remain guest users; no customer registration is required.
+
+### One-time Cloudflare setup
+
+The D1 database binding is named `DB`. The database schema is in `migrations/0001_init.sql`.
+
+In Cloudflare Dashboard → Workers & Pages → `decoration` → Settings → Variables and Secrets, add these **encrypted secrets** for the Production environment (and Preview if you use preview deployments):
+
+- `ADMIN_SETUP_KEY`: a one-time setup key you generate and keep private.
+- `SESSION_SECRET`: a separate random secret with at least 32 characters.
+
+Then open `https://decoration-5b4.pages.dev/#/admin`, create the first admin account with the setup key, and sign in. The setup endpoint automatically locks after the first admin is created.
+
+For a secure PowerShell-generated value:
+```powershell
+$bytes = New-Object byte[] 48
+[Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
+[Convert]::ToBase64String($bytes)
+```
+Run it separately for each secret. Do not commit secret values to GitHub or share them in public.
+
+### Free-tier payment approach
+
+This version does not include a paid payment gateway or automatic payment verification. Customers can arrange cash or direct UPI with the studio; the admin records payment status manually. UPI transfers should be verified in the studio's bank/UPI app before marking an order as paid.
