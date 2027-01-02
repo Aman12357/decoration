@@ -16,7 +16,7 @@ import {
   DECORATION_PACKAGES,
   formatPrice,
 } from '../data/siteData.js';
-import { buildHref } from '../lib/router.js';
+import { buildHref, useRouter } from '../lib/router.js';
 import ProductCard from '../components/ProductCard.jsx';
 import ShopByTheme from '../components/ShopByTheme.jsx';
 
@@ -95,6 +95,7 @@ export default function DecorationsPage({
   onSearchChange,
   onOpenCityModal = () => {},
 }) {
+  const { navigate } = useRouter();
   const [category, setCategory] = useState('All');
   const [localSearch, setLocalSearch] = useState('');
   const search = externalSearch !== undefined ? externalSearch : localSearch;
@@ -108,10 +109,19 @@ export default function DecorationsPage({
 
   useEffect(() => {
     const selected = params?.get?.('category');
-    if (selected && DECORATION_CATEGORIES.includes(selected)) {
-      setCategory(selected);
-    }
+    setCategory(selected && DECORATION_CATEGORIES.includes(selected) ? selected : 'All');
   }, [params]);
+
+  useEffect(() => {
+    if (category === 'All') return;
+    const timer = window.setTimeout(() => {
+      document.getElementById('marketplace-products-heading')?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start',
+      });
+    }, 180);
+    return () => window.clearTimeout(timer);
+  }, [category]);
 
   const filtered = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -291,15 +301,7 @@ export default function DecorationsPage({
                   type="button"
                   role="listitem"
                   className={`explore-circle-card${isSelected ? ' active' : ''}`}
-                  onClick={() => {
-                    setCategory(item.category);
-                    window.setTimeout(() => {
-                      document.getElementById('marketplace-products-heading')?.scrollIntoView({
-                        behavior: 'smooth',
-                        block: 'start',
-                      });
-                    }, 80);
-                  }}
+                  onClick={() => navigate('/decorations', { category: item.category })}
                   aria-pressed={isSelected}
                 >
                   <span className="explore-circle-img">
