@@ -180,7 +180,7 @@ export default function ContactPage({ params }) {
                     type="tel"
                     value={form.phone}
                     onChange={(e) => updateField('phone', e.target.value)}
-                    placeholder="+1 (555) 010-0000"
+                    placeholder="+91 98765 43210"
                   />
                   {errors.phone && <span className="field-error">{errors.phone}</span>}
                 </div>
@@ -232,7 +232,7 @@ export default function ContactPage({ params }) {
                     type="text"
                     value={form.venue}
                     onChange={(e) => updateField('venue', e.target.value)}
-                    placeholder="e.g., Home dining room, Garden District"
+                    placeholder="e.g., Home, banquet hall, or your area"
                   />
                 </div>
 
@@ -243,7 +243,7 @@ export default function ContactPage({ params }) {
                     type="text"
                     value={form.palette}
                     onChange={(e) => updateField('palette', e.target.value)}
-                    placeholder="e.g., Soft ivory & sage arch, vanilla raspberry cake"
+                    placeholder="e.g., Pastel birthday setup, chocolate truffle cake"
                   />
                 </div>
 
@@ -283,7 +283,7 @@ export default function ContactPage({ params }) {
                   </span>
                   <div>
                     <strong>Phone</strong>
-                    <a href={SITE_CONFIG.phoneHref}>{SITE_CONFIG.phoneDisplay}</a>
+                    {SITE_CONFIG.phoneHref !== '#' ? <a href={SITE_CONFIG.phoneHref}>{SITE_CONFIG.phoneDisplay}</a> : <span>{SITE_CONFIG.phoneDisplay}</span>}
                   </div>
                 </div>
 
@@ -293,7 +293,7 @@ export default function ContactPage({ params }) {
                   </span>
                   <div>
                     <strong>Email</strong>
-                    <a href={`mailto:${SITE_CONFIG.email}`}>{SITE_CONFIG.email}</a>
+                    {SITE_CONFIG.email.includes('@') ? <a href={`mailto:${SITE_CONFIG.email}`}>{SITE_CONFIG.email}</a> : <span>{SITE_CONFIG.email}</span>}
                   </div>
                 </div>
 

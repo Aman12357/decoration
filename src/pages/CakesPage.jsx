@@ -24,7 +24,7 @@ export default function CakesPage({ savedIds, onToggleSave }) {
     <>
       <div className="container">
         <header className="page-hero" style={{ paddingTop: '44px' }}>
-          <span className="eyebrow">Artisan Patisserie</span>
+          <span className="eyebrow">Freshly Baked Celebration Cakes</span>
           <div className="page-hero-search-row">
             <div className="page-hero-search-copy">
               <h1 className="display-md">Customized Celebration Cakes</h1>

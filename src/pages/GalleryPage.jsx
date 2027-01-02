@@ -6,7 +6,7 @@ import {
   MessageCircle,
   X,
 } from 'lucide-react';
-import { GALLERY_ITEMS, buildWhatsAppUrl } from '../data/siteData.js';
+import { GALLERY_ITEMS, SITE_CONFIG, buildWhatsAppUrl } from '../data/siteData.js';
 import { buildHref } from '../lib/router.js';
 import Breadcrumb from '../components/Breadcrumb.jsx';
 import CtaBanner from '../components/CtaBanner.jsx';
@@ -71,7 +71,7 @@ export default function GalleryPage({ params }) {
       <div className="container">
         <Breadcrumb items={[{ label: 'Home', to: '/' }, { label: 'Gallery' }]} />
         <header className="page-hero">
-          <span className="eyebrow">Recent Installations</span>
+          <span className="eyebrow">Design Inspiration</span>
           <div className="page-hero-row">
             <div>
               <h1 className="display-md">Celebration Gallery</h1>
@@ -189,7 +189,7 @@ export default function GalleryPage({ params }) {
                 </a>
                 <a
                   href={buildWhatsAppUrl(
-                    `Hi Atelier Fête, I saw "${activeItem.title}" in your gallery and would love something similar for my event.`
+                    `Hi ${SITE_CONFIG.brandName}, I saw "${activeItem.title}" in your gallery and would love something similar for my event.`
                   )}
                   target="_blank"
                   rel="noreferrer"

@@ -30,7 +30,7 @@ export default function AboutPage() {
               <h1 className="display-md">Thoughtful Styling, Baked With Care</h1>
               <p className="body-lg">
                 {SITE_CONFIG.brandName} brings bespoke balloon design and artisan
-                patisserie together under one roof so your decor palette and cake
+                cake baking together under one roof so your decor palette and cake
                 always feel naturally paired.
               </p>
             </div>
