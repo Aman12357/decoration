@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowLeft, LogOut, RefreshCw, ShieldCheck, ImagePlus, Save, Package, Images, Palette, Settings } from 'lucide-react';
+import { ArrowLeft, LogOut, RefreshCw, ShieldCheck, ImagePlus, Save, Package, Images, Palette, Settings, Search } from 'lucide-react';
 import { ALL_CATALOG_ITEMS, GALLERY_ITEMS, SITE_IMAGES, applySiteContent } from '../data/siteData.js';
 import { PARTY_THEMES } from '../components/ShopByTheme.jsx';
 
@@ -35,6 +35,8 @@ export default function AdminPage() {
   const [form, setForm] = useState({ email: '', password: '', setupKey: '' });
   const [records, setRecords] = useState([]);
   const [filter, setFilter] = useState('all');
+  const [orderSearch, setOrderSearch] = useState('');
+  const [paymentFilter, setPaymentFilter] = useState('all');
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
@@ -44,6 +46,11 @@ export default function AdminPage() {
   const [content, setContent] = useState({});
   const [showAddProduct, setShowAddProduct] = useState(false);
   const [newProduct, setNewProduct] = useState({ kind: 'decoration', name: '', category: 'Birthday Decorations', price: '', image: '', shortDesc: '', fullDesc: '', tag: '', weightPrices: '', flavourShort: 'Custom flavour', themeIds: [] });
+  const visibleRecords = records.filter(record => {
+    const term = orderSearch.trim().toLowerCase();
+    const matchesSearch = !term || [record.reference, record.customer_name, record.phone, record.email, record.item_name, record.address].some(value => String(value || '').toLowerCase().includes(term));
+    return matchesSearch && (paymentFilter === 'all' || record.payment_status === paymentFilter);
+  });
 
   async function api(url, options = {}) {
     const response = await fetch(url, { credentials: 'same-origin', ...options, headers: { 'content-type': 'application/json', ...(options.headers || {}) } });
@@ -211,13 +218,17 @@ export default function AdminPage() {
         {tab === 'orders' ? <>
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'center', flexWrap: 'wrap', marginBottom: 16 }}><h2 style={{ margin: 0 }}>Orders & Bookings</h2><button onClick={refresh} disabled={busy} style={secondary}><RefreshCw size={14}/> Refresh</button></div>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 18 }}>{['all', ...statuses].map(s => <button key={s} onClick={() => setFilter(s)} style={{ ...secondary, background: filter === s ? '#222' : '#fff', color: filter === s ? '#fff' : '#222', textTransform: 'capitalize' }}>{s === 'all' ? 'All requests' : s}</button>)}</div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(220px,1fr) minmax(160px,220px)', gap: 10, marginBottom: 18 }}>
+            <label style={{ display: 'flex', alignItems: 'center', gap: 9, border: '1px solid #dedede', borderRadius: 7, padding: '0 11px', background: '#fff', color: '#666' }}><Search size={16}/><input type="search" value={orderSearch} onChange={e => setOrderSearch(e.target.value)} placeholder="Search name, phone, item or reference" aria-label="Search orders" style={{ ...inputStyle, border: 0, padding: '11px 0', outline: 0 }}/></label>
+            <select value={paymentFilter} onChange={e => setPaymentFilter(e.target.value)} aria-label="Filter by payment status" style={inputStyle}><option value="all">All payment statuses</option>{payments.map(value => <option key={value} value={value}>{value[0].toUpperCase()+value.slice(1)}</option>)}</select>
+          </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(160px,1fr))', gap: 12, marginBottom: 22 }}>{[['Requests', records.length], ['Pending', records.filter(r => r.status === 'pending').length], ['Confirmed', records.filter(r => r.status === 'confirmed').length], ['Paid', records.filter(r => r.payment_status === 'paid').length]].map(([label, value]) => <div key={label} style={{ background: '#fff', border: '1px solid #e5e5e5', borderRadius: 9, padding: 16 }}><div style={{ color: '#666', fontSize: 13 }}>{label}</div><strong style={{ fontSize: 27 }}>{value}</strong></div>)}</div>
           <div style={{ display: 'grid', gap: 13 }}>
-            {records.map(r => <article key={r.id} style={{ background: '#fff', border: '1px solid #e5e5e5', borderRadius: 10, padding: 18, display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(145px,180px)', gap: 18 }}>
+            {visibleRecords.map(r => <article key={r.id} style={{ background: '#fff', border: '1px solid #e5e5e5', borderRadius: 10, padding: 18, display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(145px,180px)', gap: 18 }}>
               <div><strong>{r.reference}</strong> <span style={{ fontSize: 12, background: '#f4f4f4', padding: '4px 8px', borderRadius: 20 }}>{r.request_type.replace('_', ' ')}</span><h3 style={{ margin: '10px 0 5px' }}>{r.item_name || 'Celebration enquiry'}</h3><p style={{ margin: '3px 0', color: '#555' }}>{r.customer_name} · <a href={'tel:' + r.phone}>{r.phone}</a>{r.email ? ' · ' + r.email : ''}</p><p style={{ margin: '3px 0', color: '#555' }}>Event: <b>{r.event_date}</b>{r.event_time ? ' at ' + r.event_time : ''}{r.address ? ' · ' + r.address : ''}</p>{r.notes && <p style={{ margin: '8px 0 0', color: '#555', whiteSpace: 'pre-wrap' }}>{r.notes}</p>}<p style={{ margin: '8px 0 0', color: '#555', fontSize: 13 }}>Amount: ₹{Number(r.amount || 0).toLocaleString('en-IN')} · Payment: {r.payment_method.toUpperCase()}</p></div>
               <div style={{ display: 'grid', gap: 8, alignContent: 'start' }}><label style={{ fontSize: 12, color: '#555' }}>Order status<select value={r.status} onChange={e => update(r.id, { status: e.target.value })} style={{ ...inputStyle, padding: 8, textTransform: 'capitalize' }}>{statuses.map(v => <option key={v}>{v}</option>)}</select></label><label style={{ fontSize: 12, color: '#555' }}>Payment status<select value={r.payment_status} onChange={e => update(r.id, { paymentStatus: e.target.value })} style={{ ...inputStyle, padding: 8, textTransform: 'capitalize' }}>{payments.map(v => <option key={v}>{v}</option>)}</select></label></div>
             </article>)}
-            {!records.length && <div style={{ textAlign: 'center', padding: 45, background: '#fff', border: '1px solid #e5e5e5', borderRadius: 10, color: '#666' }}>No requests found for this filter.</div>}
+            {!visibleRecords.length && <div style={{ textAlign: 'center', padding: 45, background: '#fff', border: '1px solid #e5e5e5', borderRadius: 10, color: '#666' }}>{records.length ? 'No orders match your search and payment filters.' : 'No requests found for this status.'}</div>}
           </div>
         </> : <>
           <h2 style={{ margin: '0 0 6px' }}>Edit website content</h2>
