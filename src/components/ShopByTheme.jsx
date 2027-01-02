@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { ChevronDown, ChevronUp, X } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { ChevronDown, ChevronUp, X, Search } from 'lucide-react';
 import { getSiteContent, DECORATION_PACKAGES, formatPrice } from '../data/siteData.js';
 import { buildHref, useRouter } from '../lib/router.js';
 
@@ -18,30 +18,50 @@ export const PARTY_THEMES = [
   { id: 'unicorn', label: 'Unicorn', image: './images/themes/unicorn.webp', desc: 'Pastel rainbow arch, shimmering clouds & golden horn centerpiece.' },
 ];
 
+const FALLBACK_IMAGE = './images/hero-arch.jpg';
+
 export default function ShopByTheme({ lowestPriceLabel = '₹2,499' }) {
-  const [selectedTheme, setSelectedTheme] = useState(null);
+  const [selectedThemeId, setSelectedThemeId] = useState(null);
   const [expanded, setExpanded] = useState(false);
+  const [search, setSearch] = useState('');
+  const [category, setCategory] = useState('All');
+  const [sort, setSort] = useState('recommended');
+  const [, setCatalogueVersion] = useState(0);
   const { navigate } = useRouter();
+
   useEffect(() => {
-    const applyThemeImages = () => {
-      const content = getSiteContent();
-      PARTY_THEMES.forEach(theme => {
-        const saved = content[`theme:${theme.id}`];
-        if (saved?.image) theme.image = saved.image;
-        if (saved?.desc) theme.desc = saved.desc;
-      });
-      setSelectedTheme(current => current ? { ...current, ...(content[`theme:${current.id}`] || {}) } : current);
-    };
-    applyThemeImages();
-    window.addEventListener('site-content-updated', applyThemeImages);
-    return () => window.removeEventListener('site-content-updated', applyThemeImages);
+    const refreshCatalogue = () => setCatalogueVersion(version => version + 1);
+    window.addEventListener('site-content-updated', refreshCatalogue);
+    return () => window.removeEventListener('site-content-updated', refreshCatalogue);
   }, []);
 
-  const themeDesigns = useMemo(() => selectedTheme
-    ? DECORATION_PACKAGES.filter(item => Array.isArray(item.themeIds) && item.themeIds.includes(selectedTheme.id))
-    : [], [selectedTheme]);
-  const categories = [...new Set(themeDesigns.map(item => item.category || 'Other'))];
+  const savedTheme = selectedThemeId ? getSiteContent()[`theme:${selectedThemeId}`] || {} : {};
+  const selectedTheme = PARTY_THEMES.find(theme => theme.id === selectedThemeId);
+  const themeImage = savedTheme.image || selectedTheme?.image || FALLBACK_IMAGE;
+  const themeDescription = savedTheme.desc || selectedTheme?.desc || '';
+  const themeDesigns = selectedThemeId
+    ? DECORATION_PACKAGES.filter(item => Array.isArray(item.themeIds) && item.themeIds.includes(selectedThemeId))
+    : [];
+  const categories = ['All', ...new Set(themeDesigns.map(item => item.category || 'Other'))];
+  const query = search.trim().toLowerCase();
+  const visibleDesigns = themeDesigns
+    .filter(item => category === 'All' || (item.category || 'Other') === category)
+    .filter(item => !query || [item.name, item.category, item.shortDesc, item.sku].some(value => String(value || '').toLowerCase().includes(query)))
+    .slice()
+    .sort((a, b) => sort === 'price-low' ? Number(a.price) - Number(b.price) : sort === 'price-high' ? Number(b.price) - Number(a.price) : 0);
+
+  const selectTheme = (id) => {
+    setSelectedThemeId(current => current === id ? null : id);
+    setSearch('');
+    setCategory('All');
+    setSort('recommended');
+  };
   const scrollToHowToBook = () => document.getElementById('how-to-book')?.scrollIntoView({ behavior: 'smooth' });
+  const handleImageError = event => {
+    if (event.currentTarget.dataset.fallbackApplied) return;
+    event.currentTarget.dataset.fallbackApplied = 'true';
+    event.currentTarget.src = FALLBACK_IMAGE;
+  };
 
   return (
     <section className="theme-section" aria-labelledby="kids-theme-heading">
@@ -51,30 +71,32 @@ export default function ShopByTheme({ lowestPriceLabel = '₹2,499' }) {
       </div>
       <div className="theme-heading-row">
         <h3 className="theme-heading">Shop by theme</h3>
-        <button type="button" className="theme-view-all" onClick={() => setExpanded(v => !v)} aria-expanded={expanded}>{expanded ? 'Show less' : `View all ${PARTY_THEMES.length}`}{expanded ? <ChevronUp size={15}/> : <ChevronDown size={15}/>}</button>
+        <button type="button" className="theme-view-all" onClick={() => setExpanded(value => !value)} aria-expanded={expanded}>{expanded ? 'Show less' : `View all ${PARTY_THEMES.length}`}{expanded ? <ChevronUp size={15}/> : <ChevronDown size={15}/>}</button>
       </div>
       <div className={`theme-strip${expanded ? ' theme-strip-expanded' : ''}`} role="list" aria-label="Party decoration themes">
         {PARTY_THEMES.map(theme => {
-          const active = selectedTheme?.id === theme.id;
-          return <button key={theme.id} type="button" role="listitem" className={`theme-card${active ? ' active' : ''}`} onClick={() => { setSelectedTheme(active ? null : theme); }} aria-pressed={active}>
-            <span className="theme-circle"><img src={theme.image} alt={theme.label} className="theme-photo" decoding="async"/></span><span className="theme-label">{theme.label}</span>
+          const active = selectedThemeId === theme.id;
+          const saved = getSiteContent()[`theme:${theme.id}`] || {};
+          return <button key={theme.id} type="button" role="listitem" className={`theme-card${active ? ' active' : ''}`} onClick={() => selectTheme(theme.id)} aria-pressed={active}>
+            <span className="theme-circle"><img src={saved.image || theme.image} onError={handleImageError} alt={theme.label} className="theme-photo" decoding="async"/></span><span className="theme-label">{theme.label}</span>
           </button>;
         })}
       </div>
       {selectedTheme && <div className="theme-detail-bar theme-detail-panel" role="region" aria-label={`${selectedTheme.label} theme catalogue`}>
-        <div className="theme-detail-left"><img src={selectedTheme.image} alt={selectedTheme.label} className="theme-detail-thumb"/><div><strong>{selectedTheme.label} Theme Decoration</strong><span>{selectedTheme.desc}</span></div></div>
+        <div className="theme-detail-left"><img src={themeImage} onError={handleImageError} alt={selectedTheme.label} className="theme-detail-thumb"/><div><strong>{selectedTheme.label} Theme Decoration</strong><span>{themeDescription}</span></div></div>
         <div className="theme-catalogue">
-          <div className="theme-catalogue-heading"><strong>Available designs in {selectedTheme.label}</strong><span>Only designs assigned to this theme are shown here.</span></div>
-          {categories.length ? categories.map(category => <section className="theme-catalogue-category" key={category}>
-            <h4>{category}</h4>
-            <div className="theme-design-grid">{themeDesigns.filter(item => (item.category || 'Other') === category).map(item => <article className="theme-design-card" key={item.id}>
-              <img src={item.image} alt={item.name} loading="lazy"/>
-              <div className="theme-design-info"><strong>{item.name}</strong><span>{item.shortDesc}</span><b>{formatPrice(item.price)}</b><button type="button" onClick={() => navigate(`/item/${item.kind}/${item.slug}`)}>View details &amp; order</button></div>
-            </article>)}</div>
-          </section>) : <div className="theme-no-designs"><strong>No designs assigned to {selectedTheme.label} yet.</strong><p>The admin can add designs or edit existing designs and assign them to this theme. A design will not appear under any other theme unless it is explicitly assigned there.</p></div>}
-
+          <div className="theme-catalogue-heading"><strong>Available designs in {selectedTheme.label}</strong><span>{themeDesigns.length} assigned design{themeDesigns.length === 1 ? '' : 's'} · Designs assigned to other themes are not included.</span></div>
+          {themeDesigns.length > 0 && <div className="theme-catalogue-controls">
+            <label className="theme-catalogue-search"><Search size={15}/><input type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder="Search this theme's designs" aria-label="Search this theme's designs"/></label>
+            <select value={category} onChange={event => setCategory(event.target.value)} aria-label="Filter by category">{categories.map(value => <option key={value} value={value}>{value === 'All' ? 'All categories' : value}</option>)}</select>
+            <select value={sort} onChange={event => setSort(event.target.value)} aria-label="Sort designs"><option value="recommended">Recommended</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option></select>
+          </div>}
+          {visibleDesigns.length ? <div className="theme-design-grid">{visibleDesigns.map(item => <article className="theme-design-card" key={item.id}>
+            <img src={item.image || FALLBACK_IMAGE} onError={handleImageError} alt={item.name} loading="lazy"/>
+            <div className="theme-design-info"><strong>{item.name}</strong><span>{item.shortDesc || 'Contact us for design details and customisation.'}</span><b>{formatPrice(item.price)}</b><button type="button" onClick={() => navigate(`/item/${item.kind}/${item.slug}`)}>View details &amp; order</button></div>
+          </article>)}</div> : themeDesigns.length ? <div className="theme-no-designs"><strong>No matching designs found.</strong><p>Try a different search or category filter.</p><button type="button" className="theme-reset-btn" onClick={() => { setSearch(''); setCategory('All'); }}>Clear filters</button></div> : <div className="theme-no-designs"><strong>No designs assigned to {selectedTheme.label} yet.</strong><p>Add or edit a decoration in Admin → Website content → Catalogue, then select {selectedTheme.label} under “Show this design under these themes”. Only explicitly assigned designs appear in this theme.</p></div>}
         </div>
-        <div className="theme-detail-actions"><button type="button" className="theme-clear-btn" onClick={() => { setSelectedTheme(null); }} aria-label="Close theme catalogue"><X size={16}/></button></div>
+        <div className="theme-detail-actions"><button type="button" className="theme-clear-btn" onClick={() => setSelectedThemeId(null)} aria-label="Close theme catalogue"><X size={16}/></button></div>
       </div>}
     </section>
   );
