@@ -1,0 +1,8 @@
+name = "celebration-studio-pages"
+pages_build_output_dir = "./dist"
+compatibility_date = "2026-12-17"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "celebration-studio-db"
+database_id = "cb7b52c8-c5c7-474f-95c8-e3c1c8ed39a7"
