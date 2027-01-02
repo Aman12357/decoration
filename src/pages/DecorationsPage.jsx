@@ -34,32 +34,32 @@ const EXPLORE_CIRCLES = [
   {
     label: 'Canopy Decorations',
     category: 'Surprise Decorations',
-    image: './images/decor-anniversary.jpg',
+    image: './images/explore/canopy.webp',
   },
   {
     label: 'Room Decoration',
     category: 'Room Decorations',
-    image: './images/decor-bedroom-surprise.jpg',
+    image: './images/explore/room.webp',
   },
   {
     label: 'Premium Decor',
     category: 'Custom Event Decorations',
-    image: './images/decor-balloon-cloud.jpg',
+    image: './images/explore/premium.webp',
   },
   {
     label: 'Decoration for Kids',
     category: 'Balloon Backdrops',
-    image: './images/decor-blue-silver.jpg',
+    image: './images/explore/kids.webp',
   },
   {
     label: 'Birthday Decoration',
     category: 'Birthday Decorations',
-    image: './images/decor-ivory-blush.jpg',
+    image: './images/explore/birthday.webp',
   },
   {
     label: 'Baby Shower',
     category: 'Baby Shower Decorations',
-    image: './images/decor-sage-welcome.jpg',
+    image: './images/explore/baby-shower.webp',
   },
 ];
 
