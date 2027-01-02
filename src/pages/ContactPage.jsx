@@ -95,7 +95,7 @@ export default function ContactPage({ params }) {
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || 'Could not save your request. Please try again.');
       const waMessage = ['Hi ' + SITE_CONFIG.brandName + ', I have submitted a celebration request.', 'Reference: ' + result.reference, 'Name: ' + form.name.trim(), 'Phone: ' + form.phone.trim(), form.email.trim() ? 'Email: ' + form.email.trim() : null, 'Occasion: ' + form.eventType, 'Date: ' + form.eventDate, form.eventTime ? 'Preferred time: ' + form.eventTime : null, form.venue.trim() ? 'Venue / Area: ' + form.venue.trim() : null, form.palette.trim() ? 'Palette / Flavour: ' + form.palette.trim() : null, form.message.trim() ? 'Notes: ' + form.message.trim() : null].filter(Boolean).join('\n');
-      setSubmitted({ name: form.name.trim(), eventType: form.eventType, eventDate: form.eventDate, reference: result.reference, waUrl: buildWhatsAppUrl(waMessage) });
+      setSubmitted({ name: form.name.trim(), eventType: form.eventType, eventDate: form.eventDate, eventTime: form.eventTime, venue: form.venue.trim(), reference: result.reference, waUrl: buildWhatsAppUrl(waMessage) });
     } catch (error) {
       setApiError(error.message || 'Could not save your request.');
     } finally { setSaving(false); }
@@ -141,7 +141,14 @@ export default function ContactPage({ params }) {
                   <strong>{submitted.eventType}</strong> request for{' '}
                   <strong className="mono">{submitted.eventDate}</strong> has been saved as a request. The studio will contact you to confirm availability. You can also share the reference on WhatsApp.
                 </p>
-                <p className="body-md"><strong>Booking reference: <span className="mono">{submitted.reference}</span></strong></p>
+                <div className="booking-confirmation-details" aria-label="Request summary">
+                  <div><span>Service</span><strong>{submitted.eventType}</strong></div>
+                  <div><span>Event date</span><strong className="mono">{submitted.eventDate}</strong></div>
+                  {submitted.eventTime && <div><span>Preferred time</span><strong className="mono">{submitted.eventTime}</strong></div>}
+                  {submitted.venue && <div><span>Venue / area</span><strong>{submitted.venue}</strong></div>}
+                </div>
+                <p className="body-md"><strong>Request reference: <span className="mono">{submitted.reference}</span></strong></p>
+                <p className="field-helper">This is an enquiry, not a confirmed booking. Your date and final price will be confirmed by the studio.</p>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', marginTop: '6px' }}>
                   <a
                     href={submitted.waUrl}
@@ -168,6 +175,9 @@ export default function ContactPage({ params }) {
                   <input
                     id="enq-name"
                     type="text"
+                    autoComplete="name"
+                    required
+                    aria-invalid={Boolean(errors.name)}
                     value={form.name}
                     onChange={(e) => updateField('name', e.target.value)}
                     placeholder="Your name"
@@ -180,6 +190,10 @@ export default function ContactPage({ params }) {
                   <input
                     id="enq-phone"
                     type="tel"
+                    autoComplete="tel"
+                    inputMode="tel"
+                    required
+                    aria-invalid={Boolean(errors.phone)}
                     value={form.phone}
                     onChange={(e) => updateField('phone', e.target.value)}
                     placeholder="+91 98765 43210"
@@ -192,6 +206,8 @@ export default function ContactPage({ params }) {
                   <input
                     id="enq-email"
                     type="email"
+                    autoComplete="email"
+                    aria-invalid={Boolean(errors.email)}
                     value={form.email}
                     onChange={(e) => updateField('email', e.target.value)}
                     placeholder="you@example.com"
@@ -219,6 +235,8 @@ export default function ContactPage({ params }) {
                   <input
                     id="enq-date"
                     type="date"
+                    required
+                    aria-invalid={Boolean(errors.eventDate)}
                     min={minEventDate}
                     value={form.eventDate}
                     onChange={(e) => updateField('eventDate', e.target.value)}
