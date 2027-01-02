@@ -194,7 +194,7 @@ export async function onRequest(context) {
       const email = clean(data.email, 160).toLowerCase();
       const password = typeof data.password === "string" ? data.password : "";
       const admin = await env.DB.prepare("SELECT * FROM admins WHERE email=?").bind(email).first();
-      if (!admin) return fail("Email or password is incorrect.", 401);
+      if (!admin || password.length > 64) return fail("Email or password is incorrect.", 401);
       const hash = await passwordHash(password, b64ToBytes(admin.password_salt));
       if (hash !== admin.password_hash) return fail("Email or password is incorrect.", 401);
       const token = await makeSession(admin, env.SESSION_SECRET);
@@ -234,6 +234,8 @@ export async function onRequest(context) {
     }
     return fail("API route not found.", 404);
   } catch (error) {
-    return fail(error?.message || "Something went wrong.", 500);
+    if (error?.status === 400 || error?.status === 413) return fail(error.message, error.status);
+    console.error("API request failed", error);
+    return fail("Something went wrong. Please try again.", 500);
   }
 }
