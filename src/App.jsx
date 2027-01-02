@@ -8,6 +8,7 @@ import ItemDetailPage from './pages/ItemDetailPage.jsx';
 import GalleryPage from './pages/GalleryPage.jsx';
 import AboutPage from './pages/AboutPage.jsx';
 import ContactPage from './pages/ContactPage.jsx';
+import AdminPage from './pages/AdminPage.jsx';
 import { SITE_CONFIG } from './data/siteData.js';
 
 const STORAGE_KEY = 'atelier_fete_shortlist_v1';
@@ -55,6 +56,7 @@ export default function App() {
   const clearSaved = () => setSavedIds([]);
 
   const renderPage = () => {
+    if (pathname === '/admin') return <AdminPage />;
     if (pathname === '/') {
       return <HomePage savedIds={savedIds} onToggleSave={toggleSave} />;
     }

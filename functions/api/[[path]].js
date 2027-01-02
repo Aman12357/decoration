@@ -109,6 +109,10 @@ export async function onRequest(context) {
   const method = request.method.toUpperCase();
 
   try {
+    if (path === "admin/setup-status" && method === "GET") {
+      const count = await env.DB.prepare("SELECT COUNT(*) AS total FROM admins").first();
+      return json({ setupRequired: (count?.total || 0) === 0, setupAvailable: Boolean(env.ADMIN_SETUP_KEY && env.SESSION_SECRET) });
+    }
     if (path === "health" && method === "GET") {
       const row = await env.DB.prepare("SELECT COUNT(*) AS total FROM requests").first();
       return json({ status: "ok", database: "connected", requests: row?.total || 0 });
