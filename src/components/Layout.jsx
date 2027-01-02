@@ -42,6 +42,8 @@ const SEARCH_HINTS = [
 ];
 
 const SUBNAV_ITEMS = [
+  { label: 'Home', to: '/', hasMenu: false },
+  { label: 'Balloon Decoration', to: '/decorations', hasMenu: false },
   { label: 'Birthday', to: '/decorations', params: { category: 'Birthday Decorations' }, hasMenu: true },
   { label: 'Anniversary', to: '/decorations', params: { category: 'Anniversary Decorations' }, hasMenu: true },
   { label: 'Baby & Kids', to: '/decorations', params: { category: 'Baby Shower Decorations' }, hasMenu: true },
@@ -137,6 +139,11 @@ export default function Layout({
     if (!cleaned) return;
     onSelectCity(cleaned);
     setCustomCity('');
+    setCityModalOpen(false);
+  };
+
+  const selectKanpur = () => {
+    onSelectCity('Kanpur');
     setCityModalOpen(false);
   };
 
@@ -320,6 +327,15 @@ export default function Layout({
                 </a>
               ))}
 
+              <a
+                href={buildHref('/decorations')}
+                className={`bd-subnav-link${isNavActive('/decorations') ? ' active' : ''}`}
+                onClick={selectKanpur}
+                aria-label="View balloon decorations in Kanpur"
+              >
+                Kanpur
+              </a>
+
               <button
                 type="button"
                 className="bd-subnav-link bd-subnav-btn"
@@ -449,6 +465,17 @@ export default function Layout({
                   <ChevronRight size={16} aria-hidden="true" />
                 </a>
               ))}
+              <a
+                href={buildHref('/decorations')}
+                className="mobile-nav-link"
+                onClick={() => {
+                  selectKanpur();
+                  setMobileOpen(false);
+                }}
+              >
+                Kanpur
+                <ChevronRight size={16} aria-hidden="true" />
+              </a>
               <a
                 href={buildHref('/admin')}
                 className={`mobile-nav-link${pathname === '/admin' ? ' active' : ''}`}
